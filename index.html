@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.44 · Shared Effects</title><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.45 · Additional Costs</title><style>
 :root{color-scheme:dark;--bg:#0b1019;--panel:#0f1d33;--line:#315274;--gold:#8fd3ff;--muted:#b2c6dd;--blue:#8dc9ff;--red:#ffa5a1}*{box-sizing:border-box}
 html,body{min-height:100dvh;overflow-x:hidden} body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (orientation:landscape){ main{padding:10px 10px calc(10px + env(safe-area-inset-bottom)); max-width:1400px} header{gap:8px} section,.panel{padding:12px} .layout{grid-template-columns:minmax(0,1fr) 250px;gap:10px} .hand{min-height:118px} }
@@ -3677,6 +3677,116 @@ const audit44base=auditHTML32;auditHTML32=function(){return '<h3>V0.44 · Gedeel
 const rules44base=renderRules;renderRules=function(){return rules44base().replaceAll('V0.43','V0.44');};
 const lobby44base=realLobby;realLobby=function(){return lobby44base().replaceAll('V0.43','V0.44');};
 const render44base=render;render=function(){render44base();const top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.44';if(game?.phase==='triggerpick'&&game.triggerPick?.multi44){let t=game.triggerPick,box=document.querySelector('.damage-box');if(box){let note=box.querySelector('p');if(note)note.textContent='Gekozen: '+t.ids.length+' / '+t.fx[0].slots43.length+' · '+t.ids.map(i=>card(unit(game,i)).n).join(', ');if(legal(game,0).some(a=>a.k==='finish44'))box.insertAdjacentHTML('beforeend',btn('Bevestig '+t.ids.length+' doel(en)',"human({k:'finish44'})",'primary'));}}};
+
+
+/* V0.45: additional play costs, reusable delayed choices and attack/play triggers. */
+const extraRules45={
+ 'Brazen Buccaneer':{kind:'discard',discount:2},
+ 'Cruel Patron':{kind:'killUnit',mandatory:true},
+ 'Ekko, Ingenious':{kind:'bounceUnit',mandatory:true,keywords:'[Ganking]'},
+ 'Legion Quartermaster':{kind:'bounceGear',mandatory:true},
+ 'Skystrike Squadron':{kind:'bounceGear',discount:2,keywords:'[Deflect]'},
+ 'Dune Devourer':{kind:'killUnit',discount:2,keywords:'[Deflect]'},
+ 'Shimmering Swimmer':{kind:'killUnitGear',fx:'damage'},
+ 'Zaun Punk':{kind:'killGear',fx:'killGear'},
+ 'Poppy, Defender of the Meek':{kind:'xp',discount:3,keywords:'[Ambush]\n[Tank]'},
+ 'Crescent Guardian':{kind:'power',power:1,spellRequired:true,ready:true},
+ 'Blast Corps Cadet':{kind:'power',energy:1,power:1,fx:'damageField'}
+};
+const complex45={
+ 'Mordekaiser, Dominating':{events:['play','attack'],op:'discardKill'},
+ 'Ashe, Focused':{events:['play'],op:'banishHand'},
+ "Rek'Sai, Swarm Queen":{events:['attack'],op:'revealPlay'}
+};
+const class45base=classify;
+classify=function(c){let b=class45base(c),x=extraRules45[c.n],y=complex45[c.n];if(c.t!=='Unit'||!x&&!y)return b;
+ if(x){if(x.keywords){let reg=U41.registry.get(c.id),kw=class45base({...c,desc:x.keywords});U41.registry.set(c.id,reg);for(let key of ['k','v','timing','assault','shield','ambush','ganking','tank','backline','accelerate','deflect'])if(kw[key]!==undefined)b[key]=kw[key];}return {...b,playable:true,extra45:x,mode:'Gedeeltelijk: V0.45 · extra speelkosten (hand/Champion Zone)'};}
+ let m={...b.unit28};for(let event of y.events)m[event]=[{op:'v45:'+y.op,count:0}];return {...b,unit28:m,complex45:y,mode:'Gedeeltelijk: V0.45 · '+y.op+' (gerichte testkandidaat)'};};
+let context45=null;
+function extraCandidates45(g,p,h,c){let q=g.p[p],x=c.extra45;if(!x)return [];switch(x.kind){
+ case'discard':return q.hand.filter(a=>a.id!==h.id).map(a=>a.id);
+ case'killUnit':case'bounceUnit':return q.units.map(a=>a.id);
+ case'killGear':case'bounceGear':return q.gear.map(a=>a.id);
+ case'killUnitGear':return [...q.units,...q.gear].map(a=>a.id);
+ case'xp':return xp10(g,p)>=3?['xp']:[];case'power':return !x.spellRequired||(q.spells-(q.spellsAtStart23??0)>0)?['power']:[];default:return []}}
+function withExtra45(g,p,h,c,extra,fn){let prior=context45;context45={g,p,id:h.id,c:c.id,extra,rule:c.extra45};try{return fn()}finally{context45=prior}}
+const cost45base=cost;
+cost=function(g,p,c,acc){let [e,w]=cost45base(g,p,c,acc),x=context45;if(x?.g===g&&x.p===p&&x.c===c.id){e=Math.max(acc?1:0,e-(x.rule.discount||0))+(x.rule.energy||0);w+=x.rule.power||0;}return [e,w]};
+const legal45base=legal;
+legal=function(g,p){let out=legal45base(g,p);if(context45?.g===g||g.winner!==null||active(g)!==p||!['main','focus','chain'].includes(g.phase))return out;let q=g.p[p];out=out.filter(a=>a.k!=='play'||!card(hand15(q,a.id)||{})?.extra45?.mandatory);
+ for(let h of [...q.hand,...(q.champ?[q.champ]:[])]){let c=card(h);if(!c?.extra45)continue;for(let extra of extraCandidates45(g,p,h,c)){let opts=withExtra45(g,p,h,c,extra,()=>legal45base(g,p));for(let a of opts)if(a.k==='play'&&a.id===h.id&&!a.extraUnit28)out.push({...a,extra45:extra});}}return out;};
+function payExtra45(g,p,x){let q=g.p[p],i=x.extra,r=x.rule,h=q.hand.find(a=>a.id===i),u=unit(g,i),gear=q.gear.find(a=>a.id===i);
+ switch(r.kind){case'discard':q.hand=q.hand.filter(a=>a!==h);q.trash.push(h);break;
+ case'killUnit':kill(g,u);break;case'killGear':gearKill18(g,p,gear);break;case'killUnitGear':if(u)kill(g,u);else gearKill18(g,p,gear);break;
+ case'bounceUnit':bounce18(g,u);break;case'bounceGear':detach15(g,gear);q.gear=q.gear.filter(a=>a!==gear);if(!gear.token)q.hand.push({id:gear.id,c:gear.c});refresh15(g);fixOwner24(g);break;
+ case'xp':q.xp=xp10(g,p)-3;break;case'power':break;}
+ log(g,'Extra kosten · '+r.kind+(h||u||gear?' · '+card(h||u||gear).n:''));
+}
+const add45base=addUnit;
+addUnit=function(g,p,h,f,acc){let x=context45,paid=x?.g===g&&x.p===p&&x.id===h.id;if(paid)payExtra45(g,p,x);add45base(g,p,h,f,acc);let u=unit(g,h.id);if(!paid||!u)return;let r=x.rule;if(r.ready)u.ready=true;if(r.fx==='damage'||r.fx==='damageField')fire28(g,u,[{op:'damage',count:1,n:2,side:'any',zone:r.fx==='damageField'?'field':'any'}]);if(r.fx==='killGear')fire28(g,u,[{op:'v45:killGear',count:0}]);};
+// Mandatory hand costs must not be bypassed by legacy free-play routines.
+const free45base=cardPlay24;cardPlay24=function(g,p,h,ignore){return card(h)?.extra45?.mandatory?[]:free45base(g,p,h,ignore);};
+const freeExec45base=playCard24;playCard24=function(g,p,h,a,ignore){return card(h)?.extra45?.mandatory?false:freeExec45base(g,p,h,a,ignore);};
+function offer45(g,p,h,k,more={}){choose18(g,p,h,'v45:'+k,more)}
+const fx45base=resolveEffects;
+resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.op.startsWith('v45:'))return fx45base(g,it,c);
+ let p=it.p,q=g.p[p],op=f.op.slice(4),h=it.h;
+ if(op==='killGear')offer45(g,p,h,'killGear');
+ if(op==='discardKill'&&q.hand.length)offer45(g,p,h,'discardKill');
+ if(op==='banishHand'&&g.p[1-p].hand.length){log(g,'Ashe onthult de hand van '+g.p[1-p].name);offer45(g,p,h,'banishHand');}
+ if(op==='revealPlay'&&q.deck.length){log(g,"Rek'Sai kan de bovenste twee kaarten onthullen");offer45(g,p,h,'revealYes');}
+};
+function gearCost45(g,p,z,h){if(z===p)return 0;let m=String(card(h).desc||'').match(/^\[Deflect(?: (\d+))?\]/i);return m?+m[1]||1:0}
+function gearPlan45(g,p,z,h){return payment09(g,p,0,'Colorless',gearCost45(g,p,z,h),{})}
+function targetChoices45(g,p,gearOnly=false){let out=[];if(!gearOnly)for(let u of allUnits(g))if(validEffectTarget(g,p,{side:'any',zone:'any'},u)&&payment09(g,p,0,'Colorless',0,{targets:[u.id]}))out.push({k:'pick18',id:u.id,kind45:'unit'});for(let z=0;z<2;z++)for(let h of g.p[z].gear)if(gearPlan45(g,p,z,h))out.push({k:'pick18',id:h.id,kind45:'gear'});return out;}
+function revealChoices45(g,p,ch){let q=g.p[p],out=[{k:'skip18'}];for(let h of q.deck.filter(h=>ch.ids45.includes(h.id))){let c=card(h);if(!c.playable||c.extra45?.mandatory||c.partial18||/gedeeltelijk|niet automatisch|niet actief/i.test(c.mode||''))continue;
+ if(c.t==='unit'){let source=unit(g,ch.h.id),loc=ch.loc45;let fs=[-1,...[0,1].filter(f=>g.fields[f].owner===p&&!pool[g.fields[f].c]?.blockPlay14)];if(loc>=0&&!fs.includes(loc))fs.push(loc);for(let f of fs)for(let acc of accelerate15(g,p,c)?[false,true]:[false]){let [e,w]=cost(g,p,c,acc);if(payment09(g,p,e,c.d,w,{}))out.push({k:'pick18',id:h.id,loc:f,acc});}}
+ if(c.t==='gear'&&!c.eq15?.quick){let [e,w]=cost(g,p,c,false);if(payment09(g,p,e,c.d,w,{}))out.push({k:'pick18',id:h.id});}
+ if(c.t==='spell'&&c.fx&&!c.costChoice20&&!c.custom23&&!c.custom24){let [e,w]=cost(g,p,c,false);for(let a of effectActions(g,p,h,c))if(!a.repeat&&!a.repeat23&&!a.sac23&&!a.extraP23&&!a.additional20&&!a.spendBuff23&&payment09(g,p,e,c.d,w,a))out.push({...a,k:'pick18'});}
+ }return out;}
+const opts45base=options16;
+options16=function(g,p){let ch=g.choice16;if(!ch?.kind.startsWith('v18:v45:'))return opts45base(g,p);let q=g.p[p],k=ch.kind.slice(8);switch(k){
+ case'killGear':return targetChoices45(g,p,true);
+ case'discardKill':return [{k:'skip18'},...(targetChoices45(g,p).length?q.hand.map(h=>({k:'pick18',id:h.id})):[])];
+ case'killTarget':return targetChoices45(g,p);
+ case'banishHand':return g.p[1-p].hand.map(h=>({k:'pick18',id:h.id}));
+ case'revealYes':return [{k:'skip18'},{k:'pick18',id:-1}];
+ case'revealPlay':return revealChoices45(g,p,ch);default:return []}};
+const act45base=action;
+action=function(g,p,a){if(!a)return false;let ch=g.choice16,q=g.p[p];
+ if(g.phase==='choice16'&&ch?.kind.startsWith('v18:v45:')){
+ if(active(g)!==p||!options16(g,p).some(x=>JSON.stringify(x)===JSON.stringify(a)))return false;let k=ch.kind.slice(8),picked=a.k==='pick18';restore21(g,ch);
+ if(k==='discardKill'&&picked){let h=q.hand.find(x=>x.id===a.id);q.hand=q.hand.filter(x=>x!==h);q.trash.push(h);log(g,'Mordekaiser · discard '+card(h).n);offer45(g,p,ch.h,'killTarget');}
+ if((k==='killTarget'||k==='killGear')&&picked){if(a.kind45==='unit'){let u=unit(g,a.id),payPlan=payment09(g,p,0,'Colorless',0,{targets:[u.id]});if(payPlan){pay(g,p,payPlan);kill(g,u);}}else{let t=gearTarget20(g,a.id),payPlan=gearPlan45(g,p,t.p,t.h);if(payPlan){pay(g,p,payPlan);gearKill18(g,t.p,t.h)}}}
+ if(k==='banishHand'&&picked){let opp=g.p[1-p],h=opp.hand.find(x=>x.id===a.id);opp.hand=opp.hand.filter(x=>x!==h);(opp.banished20??=[]).push(h);(g.ashe45??=[]).push({p:1-p,id:h.id});log(g,'Ashe banisht '+card(h).n+' tot de volgende Hold van de tegenstander');}
+ if(k==='revealYes'&&picked){let top=q.deck.slice(0,2);log(g,"Rek'Sai onthult "+top.map(h=>card(h).n).join(' / '));offer45(g,p,ch.h,'revealPlay',{ids45:top.map(h=>h.id),loc45:unit(g,ch.h.id)?.loc??ch.h.loc??-1});}
+ if(k==='revealPlay'){let top=q.deck.filter(h=>ch.ids45.includes(h.id)),h=picked&&top.find(x=>x.id===a.id);if(h){let c=card(h),[e,w]=cost(g,p,c,!!a.acc),plan=payment09(g,p,e,c.d,w,a);if(!plan)return false;pay(g,p,plan);q.deck=q.deck.filter(x=>!ch.ids45.includes(x.id));q.deck.push(...top.filter(x=>x!==h));q.played++;if(c.t==='spell')q.spells++;chain15(g,p,{...h,fromReveal15:true,swarm45:true},{...a,k:'revealUnit15'});log(g,"Rek'Sai speelt "+c.n+' · '+e+'E / '+w+'P');}else{q.deck=q.deck.filter(x=>!ch.ids45.includes(x.id));q.deck.push(...top);}}
+ cleanup21(g);stageContests(g);return true;}
+ if(a.extra45!==undefined&&!context45){if(a.k!=='play'||!legal(g,p).some(x=>JSON.stringify(x)===JSON.stringify(a)))return false;let h=hand15(q,a.id),c=card(h),base={...a};delete base.extra45;return withExtra45(g,p,h,c,a.extra45,()=>act45base(g,p,base));}
+ return act45base(g,p,a);};
+const score45base=score;
+score=function(g,p,f,hold){let before=g.p[p].scored.includes(f);score45base(g,p,f,hold);if(!hold||before||!g.p[p].scored.includes(f))return;let q=g.p[p];for(let x of (g.ashe45||[]).filter(x=>x.p===p)){let h=q.banished20?.find(a=>a.id===x.id);if(h){q.banished20=q.banished20.filter(a=>a!==h);q.hand.push(h);log(g,'Ashe · '+card(h).n+' terug naar hand na Hold');}}g.ashe45=(g.ashe45||[]).filter(x=>x.p!==p);};
+// Swarm Queen may deploy to the attacking source's location, even before conquest.
+// All other revealed-card placement checks are left unchanged.
+const resolve45base=resolve;
+resolve=function(g,it){if(!it.ability&&it.h.swarm45&&card(it.h).t==='unit'&&!it.canceled&&it.a.loc>=0&&g.fields[it.a.loc].owner!==it.p&&g.show?.f===it.a.loc){addUnit(g,it.p,it.h,it.a.loc,!!it.a.acc);return;}return resolve45base(g,it);};
+const label45base=label15;
+label15=function(g,p,a){let ch=g.choice16;if(ch?.kind.startsWith('v18:v45:')){let k=ch.kind.slice(8),q=g.p[p];if(a.k==='skip18')return k==='revealPlay'?'Recycle de onthulde kaarten':'Overslaan';if(k==='revealYes')return 'Onthul de bovenste twee kaarten';if(k==='discardKill')return 'Discard '+card(q.hand.find(h=>h.id===a.id)).n;if(k==='banishHand')return 'Banish '+card(g.p[1-p].hand.find(h=>h.id===a.id)).n;if(k==='killTarget'||k==='killGear')return 'Kill '+card(a.kind45==='unit'?unit(g,a.id):gearTarget20(g,a.id).h).n;if(k==='revealPlay'){let h=q.deck.find(h=>h.id===a.id),c=card(h),[e,w]=cost(g,p,c,a.acc);return 'Speel '+c.n+' · '+e+'E / '+w+'P'+(a.loc!=null?' → '+locName(a.loc):'')+(a.acc?' · Accelerate':'')+(a.targets?.length?' · '+a.targets.map(i=>target17(g,i)).join(', '):'');}}
+ if(a.extra45!==undefined){let q=g.p[p],h=hand15(q,a.id),c=card(h),x=q.hand.find(h=>h.id===a.extra45)||unit(g,a.extra45)||q.gear.find(h=>h.id===a.extra45),[e,w]=withExtra45(g,p,h,c,a.extra45,()=>cost(g,p,c,a.acc));return 'Speel → '+locName(a.loc)+(a.acc?' · Accelerate':'')+' · '+e+'E / '+w+'P · '+c.extra45.kind+(x?' '+card(x).n:a.extra45==='xp'?' 3 XP':'');}
+ return label45base(g,p,a);};
+const tap45base=tapGameCard;
+tapGameCard=function(i,k){if(game&&active(game)===0&&game.phase!=='mulligan'&&k!=='unit'){let h=hand15(game.p[0],i),c=h&&card(h);if(c?.extra45){let opts=legal(game,0).filter(a=>a.k==='play'&&a.id===i);if(opts.length){sheet15(c.n,opts.map(a=>({label:label15(game,0,a),fn:()=>human(a),primary:true})), '<p>'+esc(c.desc)+'</p>');return;}}}return tap45base(i,k)};
+const ai45base=ai;
+ai=function(g,p){if(g.choice16?.kind.startsWith('v18:v45:')){let opts=legal(g,p),k=g.choice16.kind.slice(8);if(k==='killGear'||k==='killTarget')return opts.find(a=>a.kind45==='unit'?unit(g,a.id)?.owner!==p:gearTarget20(g,a.id)?.p!==p)||opts[0];if(k==='discardKill'&&!targetChoices45(g,p).some(a=>a.kind45==='unit'?unit(g,a.id)?.owner!==p:gearTarget20(g,a.id)?.p!==p))return opts[0];return opts.find(a=>a.k==='pick18')||opts[0];}return ai45base(g,p)};
+// Expose specific new operations in the action journal.
+Object.assign(opNames17,{'v45:killGear':'Kill gear','v45:discardKill':'Discard → kill unit/gear','v45:banishHand':'Banish kaart uit hand tot Hold','v45:revealPlay':'Onthul twee kaarten en speel één'});
+const reg45base=registry43;
+registry43=function(){let r=reg45base();r.version='0.45';r.additionalCostCards=Object.keys(extraRules45);r.complexCards=Object.keys(complex45);return r;};
+const report45base=report41;report41=function(){return {...report45base(),version:'0.45',additionalCostCards:Object.keys(extraRules45).length,complexCards:Object.keys(complex45).length};};E43.version='0.45';
+const audit45base=auditHTML32;auditHTML32=function(){return '<h3>V0.45 · Extra kosten en complexe keuzes</h3><p>11 kaarten met extra speelkosten, 3 complexe unit-abilities. De nieuwe routes zijn nog niet volledig gecertificeerd.</p>'+audit45base().replaceAll('V0.44','V0.45');};
+const rules45base=renderRules;renderRules=function(){return rules45base().replaceAll('V0.44','V0.45');};
+const lobby45base=realLobby;realLobby=function(){return lobby45base().replaceAll('V0.44','V0.45');};
+const render45base=render;render=function(){render45base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.45';};
 
 render();
 boot();
