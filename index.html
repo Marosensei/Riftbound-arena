@@ -3852,6 +3852,78 @@ const rules46base=renderRules;renderRules=function(){return rules46base().replac
 const lobby46base=realLobby;realLobby=function(){return lobby46base().replaceAll('V0.45','V0.46')};
 const render46base=render;render=function(){render46base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.46';};
 
+
+/* V0.47 — repeat-safe modal unit abilities and XP thresholds. */
+const cards47=new Set(['Udyr, Wildman','Reckless Innovator','Aphelios, Exalted','Master Yi, Unstoppable','Safety Inspector']);
+extraRules45['Safety Inspector']={kind:'xp'};
+const class47base=classify;
+classify=function(c){let b=class47base(c);if(c.t!=='Unit'||!cards47.has(c.n))return b;
+ if(c.n==='Reckless Innovator'){b={...b,universal41:true,unit28:{...b.unit28,exhausted:[{op:'v47:reckless',count:0}]}};}
+ return {...b,mode:'Gedeeltelijk: V0.47 · '+c.n+' (nieuwe effectroute)'};
+};
+function modes47(g,h){let v=g.modes47?.[h.id];return v?.turn===g.turnNo?v.used:[]}
+function mark47(g,h,m){let all=g.modes47??={};if(all[h.id]?.turn!==g.turnNo)all[h.id]={turn:g.turnNo,used:[]};all[h.id].used.push(m);}
+const cost47base=cost;
+cost=function(g,p,c,acc){let [e,w]=cost47base(g,p,c,acc);if(c.n==='Master Yi, Unstoppable'){let xp=xp10(g,p),n=xp>=11?3:xp>=6?2:xp>=3?1:0;return [Math.max(0,e-2*n),Math.max(0,w-n)];}return [e,w];};
+const valid47base=validEffectTarget;
+validEffectTarget=function(g,p,f,u){return valid47base(g,p,f,u)&&!(u?.owner!==p&&card(u)?.n==='Master Yi, Unstoppable'&&xp10(g,u.owner)>=16);};
+function udyr47(g,p,u){if(!u.permBuff||card(u).n!=='Udyr, Wildman')return [];let used=modes47(g,u),out=[];
+ for(let m of ['damage','stun'])if(!used.includes(m))for(let v of allUnits(g))if(validEffectTarget(g,p,{side:'any',zone:'field'},v)&&payment09(g,p,0,'Colorless',0,{targets:[v.id]}))out.push({k:'udyr47',id:u.id,mode47:m,targets:[v.id]});
+ for(let m of ['ready','gank'])if(!used.includes(m))out.push({k:'udyr47',id:u.id,mode47:m,targets:[]});return out;
+}
+const legal47base=legal;
+legal=function(g,p){let out=legal47base(g,p);if(g.winner!==null||active(g)!==p||g.phase!=='main'||g.turn!==p)return out;for(let u of g.p[p].units)out.push(...udyr47(g,p,u));return out;};
+const attach47base=attach15;
+attach15=function(g,p,h,u){let before=h?.attached15,ok=attach47base(g,p,h,u);if(ok&&before!==u.id&&card(u).n==='Aphelios, Exalted'&&modes47(g,u).length<3)pending14(g,p,u,[{op:'v47:aphelios',count:0}]);return ok;};
+const add47base=addUnit;
+addUnit=function(g,p,h,f,acc){let paid=context45?.g===g&&context45?.id===h.id&&context45?.extra==='xp';add47base(g,p,h,f,acc);let u=unit(g,h.id);if(u&&card(u).n==='Safety Inspector')fire28(g,u,[{op:'v47:inspector',count:0,paid47:paid}]);};
+const fx47base=resolveEffects;
+resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.op?.startsWith('v47:'))return fx47base(g,it,c);let p=it.p,h=it.h,u=unit(g,h.id),m=f.op.slice(4);
+ if(m==='aphelios'||m==='reckless'){if(m==='reckless'||modes47(g,h).length<3)choose18(g,p,h,'v47:'+m);return;}
+ if(m==='inspector'){let players=(f.paid47?[1-p]:[p,1-p]).filter(z=>g.p[z].units.length),batch={ids:[],remaining:players.length};for(let z of players)choose18(g,z,h,'kill',{mandatory:true,batch});return;}
+ if(m==='ready'&&u)u.ready=true;if(m==='gank'&&u)u.gank30=g.turnNo;
+ if(m==='damage'||m==='stun'){let v=unit(g,it.a?.targets?.[0]);if(validEffectTarget(g,p,{side:'any',zone:'field'},v)){if(m==='damage')deal23(g,v,2);else v.stun=true;}}
+ log(g,card(h).n+' · '+m);
+};
+function readyPairs47(q){let ids=q.runes.filter(r=>!r.ready).map(r=>r.id);if(ids.length<2)return [ids];return ids.flatMap((id,i)=>ids.slice(i+1).map(j=>[id,j]));}
+const opts47base=options16;
+options16=function(g,p){let ch=g.choice16;if(!ch?.kind.startsWith('v18:v47:'))return opts47base(g,p);let q=g.p[p],out=[],pick=(mode47,more={})=>({k:'pick18',id:-1,mode47,...more});
+ if(ch.kind==='v18:v47:reckless'){out.push(pick('gold'));if(payment09(g,p,0,'Chaos',1,{}))out.push(pick('draw'));return out;}
+ let used=modes47(g,ch.h);if(!used.includes('ready'))for(let ids of readyPairs47(q))out.push(pick('ready',{runes47:ids}));
+ if(!used.includes('channel'))out.push(pick('channel'));
+ if(!used.includes('buff'))for(let u of q.units)if(validEffectTarget(g,p,{side:'friendly',zone:'any'},u))out.push(pick('buff',{id:u.id}));return out;
+};
+const action47base=action;
+action=function(g,p,a){if(!a)return false;let ch=g.choice16,q=g.p[p];
+ if(a.k==='udyr47'){if(active(g)!==p||!legal(g,p).some(x=>JSON.stringify(x)===JSON.stringify(a)))return false;let u=unit(g,a.id),payPlan=payment09(g,p,0,'Colorless',0,a);if(!payPlan)return false;if(payPlan.recycle.length||payPlan.exhaust.length)pay(g,p,payPlan);u.permBuff=false;mark47(g,u,a.mode47);queueAbility(g,p,u,{targets:a.targets},[{op:'v47:'+a.mode47,count:a.targets.length}]);log(g,'Udyr · Spend buff · '+a.mode47);return true;}
+ if(g.phase!=='choice16'||!ch?.kind.startsWith('v18:v47:'))return action47base(g,p,a);
+ if(active(g)!==p||!options16(g,p).some(x=>JSON.stringify(x)===JSON.stringify(a)))return false;
+ let m=a.mode47;if(m==='draw'){let pl=payment09(g,p,0,'Chaos',1,{});if(!pl)return false;pay(g,p,pl);}
+ restore21(g,ch);
+ if(ch.kind==='v18:v47:aphelios')mark47(g,ch.h,m);
+ if(m==='ready')for(let id of a.runes47){let rune=q.runes.find(r=>r.id===id);if(rune)rune.ready=true;}
+ if(m==='channel')exChannel18(g,p,1);
+ if(m==='buff'){let u=unit(g,a.id);if(u)u.permBuff=true;}
+ if(m==='draw')draw(g,p,1);if(m==='gold')gold19(g,p);
+ log(g,card(ch.h).n+' · '+m);cleanup21(g);return true;
+};
+const label47base=label15;
+label15=function(g,p,a){let ch=g.choice16,q=g.p[p],m=a.mode47;if(a.k==='udyr47')return 'Spend buff · '+({damage:'Deal 2',stun:'Stun',ready:'Ready Udyr',gank:'Ganking deze beurt'}[m])+(a.targets.length?' → '+a.targets.map(i=>target17(g,i)).join(', '):'');
+ if(ch?.kind.startsWith('v18:v47:')&&a.k==='pick18'){if(m==='ready')return 'Ready '+(a.runes47.map(i=>{let r=q.runes.find(r=>r.id===i);return r?r.d+' #'+i:'?';}).join(' + ')||'0 runes');if(m==='channel')return 'Channel 1 rune exhausted';if(m==='buff')return 'Buff '+card(unit(g,a.id)).n;if(m==='gold')return 'Speel Gold token exhausted';if(m==='draw')return 'Betaal 1 Chaos Power · Draw 1';}return label47base(g,p,a);};
+function openUdyr47(i){let opts=legal(game,0).filter(a=>a.k==='udyr47'&&a.id===i);if(opts.length)sheet15('Udyr · Spend buff',opts.map(a=>({label:label15(game,0,a),fn:()=>human(a),primary:true})));}
+const gameCard47base=gameCard;
+gameCard=function(h,kind,acts=legal(game,0)){let html=gameCard47base(h,kind,acts);if(kind==='unit'&&acts.some(a=>a.k==='udyr47'&&a.id===h.id))html=html.replace(/(<div class="gamecard[^>]*>)/,'$1<button class="abilitypin" aria-label="Udyr ability" onclick="event.stopPropagation();openUdyr47('+h.id+')">⚡</button>');return html;};
+const ai47base=ai;
+ai=function(g,p){let ch=g.choice16;if(ch?.kind.startsWith('v18:v47:')){let opts=options16(g,p);if(ch.kind==='v18:v47:reckless')return opts.find(a=>a.mode47==='draw'&&g.p[p].hand.length<3)||opts[0];return opts.find(a=>a.mode47==='ready'&&a.runes47.length===2)||opts.find(a=>a.mode47==='buff'&&!unit(g,a.id)?.permBuff)||opts.find(a=>a.mode47==='channel')||opts[0];}
+ let a=ai47base(g,p);if(a?.k==='end'){let opts=legal(g,p).filter(x=>x.k==='udyr47');return opts.find(x=>x.mode47==='damage'&&unit(g,x.targets[0])?.owner!==p&&might(g,unit(g,x.targets[0]))-(unit(g,x.targets[0]).damage||0)<=2)||opts.find(x=>x.mode47==='ready'&&!unit(g,x.id)?.ready)||a;}return a;};
+Object.assign(opNames17,{'v47:aphelios':'Equipment · kies unieke modus','v47:reckless':'Exhaust · Gold of betaal Power om te trekken','v47:inspector':'Iedere speler offert een unit (XP kan jezelf vrijstellen)','v47:damage':'Deal 2','v47:stun':'Stun','v47:ready':'Ready','v47:gank':'Ganking'});
+const reg47base=registry43;registry43=function(){return {...reg47base(),version:'0.47',modalCards47:[...cards47]}};
+const report47base=report41;report41=function(){return {...report47base(),version:'0.47',modalCards47:cards47.size}};E43.version='0.47';
+const audit47base=auditHTML32;auditHTML32=function(){return '<h3>V0.47 · Keuze-abilities en XP</h3><p>Vijf nieuwe effectroutes, met unieke keuzes per beurt, Equipment-triggers en extra kosten. Nog niet volledig individueel gecertificeerd.</p>'+audit47base().replaceAll('V0.46','V0.47');};
+const rules47base=renderRules;renderRules=function(){return rules47base().replaceAll('V0.46','V0.47')};
+const lobby47base=realLobby;realLobby=function(){return lobby47base().replaceAll('V0.46','V0.47')};
+const render47base=render;render=function(){render47base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.47';};
+
 render();
 boot();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pending31){e.preventDefault();closePay31(true)}else closeInspect()}});
