@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.53 · Entry and Deathknell</title><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.54 · Effect QA</title><style>
 :root{color-scheme:dark;--bg:#0b1019;--panel:#0f1d33;--line:#315274;--gold:#8fd3ff;--muted:#b2c6dd;--blue:#8dc9ff;--red:#ffa5a1}*{box-sizing:border-box}
 html,body{min-height:100dvh;overflow-x:hidden} body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (orientation:landscape){ main{padding:10px 10px calc(10px + env(safe-area-inset-bottom)); max-width:1400px} header{gap:8px} section,.panel{padding:12px} .layout{grid-template-columns:minmax(0,1fr) 250px;gap:10px} .hand{min-height:118px} }
@@ -1149,7 +1149,7 @@ const might16=might;might=function(g,u){let n=might16(g,u),c=card(u),combat=g.sh
 const equip16=equipPlan15;equipPlan15=function(g,p,h,a){let e=card(h).eq15;if(!e.discount16)return equip16(g,p,h,a);let u=unit(g,a.targets?.[0]);return u?payment09(g,p,Math.max(0,e.energy-might(g,u)),e.domain,e.power,a):null};
 function weaponPlan16(g,p,h,u){let e=card(h).eq15;if(!e||e.xpCost&&xp10(g,p)<e.xpCost)return null;return payment09(g,p,Math.max(0,e.energy-(e.discount16?might(g,u):0)),e.domain,Math.max(0,e.power-1),{})}
 function choice16(g,p,kind,h,extra={}){(g.pending16??=[]).push({p,kind,h:{...h},...extra})}
-function flush16(g){if(g.winner!==null||!['main','focus','chain'].includes(g.phase)||!g.pending16?.length)return;let c=g.pending16.shift();g.choice16={...c,phase:g.phase,focus:g.focus};g.phase='choice16';g.focus=c.p;if(options16(g,c.p).length===1){g.phase=c.phase;g.focus=c.focus;delete g.choice16;flush16(g)}}
+function flush16(g){if(g.winner!==null||!['main','focus','chain'].includes(g.phase)||!g.pending16?.length)return;let c=g.pending16.shift();g.choice16={...c,phase:g.phase,focus:g.focus};g.phase='choice16';g.focus=c.p;let opts=options16(g,c.p);if(!opts.length||opts.length===1&&['skip16','skip18'].includes(opts[0].k)){g.phase=c.phase;g.focus=c.focus;delete g.choice16;flush16(g)}}
 function options16(g,p){let c=g.choice16,q=g.p[p],out=[{k:'skip16'}],u=unit(g,c.h.id);if(c.kind==='weapon'&&u?.owner===p)for(let h of q.gear)if(card(h).eq15&&h.attached15!==u.id&&weaponPlan16(g,p,h,u))out.push({k:'weapon16',id:h.id});if(c.kind==='jaxDraw'&&payment09(g,p,1,'Colorless',0,{}))out.push({k:'jaxDraw16'});if(c.kind==='voli'&&legs15(g,p).ready)out.push({k:'voli16'});return out}
 const add16=addUnit;addUnit=function(g,p,h,loc,acc){add16(g,p,h,loc,acc);let u=unit(g,h.id),c=card(h);if(!u)return;if(c.tempOther16&&g.turn!==p)u.temporary16=true;if(c.weapon16&&g.p[p].gear.some(x=>card(x).eq15))pending14(g,p,h,[{op:'weapon16',count:0}]);if(leg15(g,p)==='voli'&&legs15(g,p).ready&&might(g,u)>=5)pending14(g,p,legs15(g,p),[{op:'offerVoli16',count:0}]);};
 const attach16=attach15;attach15=function(g,p,h,u){let ok=attach16(g,p,h,u);if(ok&&card(u).jax16)pending14(g,p,u,[{op:'jaxDraw16',count:0}]);return ok};
@@ -4134,7 +4134,7 @@ function targets53(g,p,k){let rule=k==='might'?{side:'any',zone:'any'}:{side:'en
 function choices53(g,p,c){return targets53(g,p,c.kind.slice(8)).map(u=>({k:'pick18',id:u.id}));}
 const opt53base=options16;options16=function(g,p){let c=g.choice16;return c?.kind.startsWith('v18:v53:')?choices53(g,p,c):opt53base(g,p);};
 const flush53base=flush16;flush16=function(g){let c=g.pending16?.[0];if(c?.kind.startsWith('v18:v53:')&&g.winner===null&&['main','focus','chain'].includes(g.phase)){g.pending16.shift();g.choice16={...c,phase:g.phase,focus:g.focus};g.phase='choice16';g.focus=c.p;if(!choices53(g,c.p,g.choice16).length){restore21(g,g.choice16);flush16(g);}return;}return flush53base(g);};
-const fx53base=resolveEffects;resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.op.startsWith('v53:'))return fx53base(g,it,c);let p=it.p,k=f.op.slice(4);
+const fx53base=resolveEffects;resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.op?.startsWith('v53:'))return fx53base(g,it,c);let p=it.p,k=f.op.slice(4);
  if(k==='mightyDraw'){let n=g.p[p].units.filter(u=>might(g,u)>=5).length;draw(g,p,n);log(g,'Kadregrin · Draw '+n+' (Mighty units)');return;}
  if(k==='bothDraw'){draw(g,p,1);draw(g,1-p,1);log(g,'Suave Negotiator · beide spelers Draw 1');return;}
  if(k==='discard'){(g.discardQueue14??=[]).push({p,n:1,draw:1});return;}
@@ -4154,6 +4154,41 @@ const reg53base=registry43;registry43=function(){return {...reg53base(),version:
 const rep53base=report41;report41=function(){return {...rep53base(),version:'0.53',effectCards53:cards53.size}};E43.version='0.53';
 const rules53base=renderRules;renderRules=function(){return '<section><h2>V0.53 · Entry, Might en Deathknell</h2><p>12 gerichte kaartroutes. Targetkeuze, Deflect, Mighty, tijdelijke Might, Ganking, terugbeweging en Bird Deathknell. Complexe interacties nog niet volledig gecertificeerd.</p></section>'+rules53base()};
 const lobby53base=realLobby;realLobby=function(){return lobby53base().replaceAll('V0.52','V0.53')};
+
+
+/* V0.54 — deterministic QA and isolated card smoke tests */
+const sim54base=simulateMega32;
+simulateMega32=function(a,b,first,seed=1){let old=rngInt,x=seed>>>0||1;rngInt=n=>{if(n<1)return 0;x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)%n;};try{return sim54base(a,b,first,seed);}finally{rngInt=old;}};
+function fixture54(c,ds){let g=newGame(ds[0],ds[0],0,'hard');g.phase='main';g.turnNo=3;g.fields.forEach((f,i)=>f.owner=i);
+ let plain=Object.values(pool).filter(k=>k.t==='unit'&&k.playable&&/zonder extra ability/i.test(k.mode||'')&&k.m>=2&&k.m<=5);let base=plain[0],large=plain.find(k=>k.m>=4)||base;
+ if(!base)throw Error('Geen neutrale fixture-unit');
+ for(let p=0;p<2;p++){let q=g.p[p];q.hand=[];q.champ=null;q.played=1;q.turns=2;let d=c.ds?.[0]&&c.ds[0]!=='Colorless'?c.ds[0]:domains[0];q.runeDeck=[d,d];q.runes=Array.from({length:10},()=>({id:id(),d,ready:true}));q.units=[base,large].map((k,i)=>({id:id(),c:k.id,owner:p,loc:i?p:-1,ready:true,buff:0,permBuff:false,damage:0,stun:false}));}
+ return g;
+}
+function settle54(g){let n=0;while(g.winner===null&&n<60){if(g.phase==='main'&&!g.chain.length&&!g.pending16?.length&&!g.events14?.length&&!g.deferred50?.length&&!g.discardQueue14?.length)break;
+ if(g.phase==='main'){drain50(g);flush14(g);flush16(g);if(g.phase==='main'&&!g.chain.length)break;}
+ let p=active(g),opts=legal(g,p);if(!opts.length)throw Error('Geen actie in '+g.phase);
+ let a=opts.find(a=>a.k==='pass')||opts.find(a=>!['end','play','move'].includes(a.k))||opts[0];
+ if(!action(g,p,a))throw Error('Actie geweigerd: '+a.k+' / '+g.phase);invariant32(g);n++;
+ }if(n>=60)throw Error('Resolutielimiet');return n;}
+function probe54(c,ds){let row={id:c.id,name:c.n,type:c.t,status:'blocked',steps:0},oldUid=uid,oldRng=rngInt,x=54054;rngInt=n=>{if(n<1)return 0;x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)%n;};
+ try{let pc=pool[c.id];if(!pc)return {...row,status:'error',error:'Ontbreekt in pool'};if(c.sup==='Token'||c.t==='Rune')return {...row,status:'not-applicable',note:'Geen normale speelactie'};if(!['Unit','Spell','Gear','Legend','Battlefield'].includes(c.t))return {...row,status:'not-applicable'};if(['Unit','Spell','Gear'].includes(c.t)&&!pc.playable)return {...row,note:'Niet speelbaar in engine'};let g=fixture54(c,ds),q=g.p[0],h={id:id(),c:c.id};
+ if(c.t==='Legend'){q.legend=c.id;q.legend15={...h,owner:0,ready:true};let opts=legal(g,0).filter(a=>a.id===h.id);if(!opts.length)return {...row,note:'Geen legend-activatie in deze beginsituatie'};if(!action(g,0,opts[0]))throw Error('Legend-actie geweigerd');}
+ else if(c.t==='Battlefield'){g.fields[0].c=c.id;score(g,0,0,true);flush14(g);flush16(g);row.steps=settle54(g);invariant32(g);return {...row,status:'pass',note:'Hold-pad uitgevoerd; geen inhoudelijke effectclaim',log:g.log.slice(0,5)};}
+ else{q.hand=[h,...q.deck.splice(0,3)];let opts=legal(g,0).filter(a=>a.k==='play'&&a.id===h.id);if(!opts.length)return {...row,note:'Geen legale speelactie in deze fixture'};let a=opts.find(a=>a.loc===-1&&!a.acc)||opts.find(a=>!a.acc)||opts[0];if(!action(g,0,a))throw Error('Legale speelactie geweigerd');}
+ row.steps=settle54(g);invariant32(g);return {...row,status:'pass',note:'Speel-/activatiepad zonder runtimefout',log:g.log.slice(0,5)};
+ }catch(e){return {...row,status:'error',error:String(e.message||e),stack:String(e.stack||'').slice(0,1800)};}finally{uid=oldUid;rngInt=oldRng;}
+}
+let qa54=null;
+function runQA54(){if(game&&game.winner===null){drawHub30('Sluit eerst het actieve duel af.');return;}let ds=allDecks();if(!ds.length){drawHub30('Geen geldig testdeck.');return;}qa54={cards:uniqueCards(),ds,rows:[],running:true};hubTab30='qa';drawHub30();setTimeout(()=>tickQA54(qa54),0);}
+function tickQA54(s){if(s!==qa54||!s.running)return;if(game&&game.winner===null){s.running=false;return;}for(let i=0;i<8&&s.rows.length<s.cards.length;i++)s.rows.push(probe54(s.cards[s.rows.length],s.ds));if(s.rows.length>=s.cards.length)s.running=false;if($('.hub30')&&hubTab30==='qa')drawHub30();if(s.running)setTimeout(()=>tickQA54(s),0);}
+function exportQA54(){if(!qa54)return;let r=qa54.rows,blob=new Blob([JSON.stringify({version:'0.54',scope:'single scenario smoke test; not rules certification',total:qa54.cards.length,rows:r},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Riftbound-card-smoke-QA.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+const audit54base=auditHTML32;auditHTML32=function(){let s=qa54,r=s?.rows||[],count=k=>r.filter(x=>x.status===k).length;return '<h3>V0.54 · Kaart voor kaart testen</h3><p>Geïsoleerde rooktest per unieke kaart; voert een speelactie, legend-activatie of battlefield-hold uit en controleert vastlopers. Geen bewijs van 100% effectcorrectheid. Geblokkeerd betekent dat extra testscenario’s nodig zijn.</p>'+ (s?.running?btn('Stop kaarttest','qa54.running=false;drawHub30()','danger'):btn('Test alle unieke kaarten','runQA54()','primary'))+(s?'<progress max="'+s.cards.length+'" value="'+r.length+'"></progress><p>'+r.length+'/'+s.cards.length+' · '+count('pass')+' zonder runtimefout · '+count('error')+' fouten · '+count('blocked')+' geblokkeerd · '+count('not-applicable')+' n.v.t.</p>'+btn('Exporteer kaarttest','exportQA54()')+'<details><summary>Runtimefouten</summary>'+r.filter(x=>x.status==='error').map(x=>'<p class="error">'+esc(x.name)+' · '+esc(x.error)+'</p>').join('')+'</details><details><summary>Geblokkeerde scenario’s</summary>'+r.filter(x=>x.status==='blocked').map(x=>'<p>'+esc(x.name)+' · '+esc(x.note)+'</p>').join('')+'</details>':'')+audit54base();};
+const render54base=render;render=function(){render54base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.54';};
+const reg54base=registry43;registry43=function(){return {...reg54base(),version:'0.54',smokeQA:true}};
+const rep54base=report41;report41=function(){return {...rep54base(),version:'0.54',smokeQA:true}};E43.version='0.54';
+const rules54base=renderRules;renderRules=function(){return '<section><h2>V0.54 · Automatische effectcontrole</h2><p>Kaart-rooktests in Spelmodi / QA. CPU-duels gebruiken reproduceerbare shuffle-seeds. Multi-effect-spells crashen niet meer in de V0.53-dispatcher. Rooktests zijn geen regelcertificering.</p></section>'+rules54base()};
+const lobby54base=realLobby;realLobby=function(){return lobby54base().replaceAll('V0.53','V0.54')};
 
 render();
 boot();
