@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.45 · Additional Costs</title><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.46 · Trash and Choices</title><style>
 :root{color-scheme:dark;--bg:#0b1019;--panel:#0f1d33;--line:#315274;--gold:#8fd3ff;--muted:#b2c6dd;--blue:#8dc9ff;--red:#ffa5a1}*{box-sizing:border-box}
 html,body{min-height:100dvh;overflow-x:hidden} body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (orientation:landscape){ main{padding:10px 10px calc(10px + env(safe-area-inset-bottom)); max-width:1400px} header{gap:8px} section,.panel{padding:12px} .layout{grid-template-columns:minmax(0,1fr) 250px;gap:10px} .hand{min-height:118px} }
@@ -3783,10 +3783,74 @@ Object.assign(opNames17,{'v45:killGear':'Kill gear','v45:discardKill':'Discard �
 const reg45base=registry43;
 registry43=function(){let r=reg45base();r.version='0.45';r.additionalCostCards=Object.keys(extraRules45);r.complexCards=Object.keys(complex45);return r;};
 const report45base=report41;report41=function(){return {...report45base(),version:'0.45',additionalCostCards:Object.keys(extraRules45).length,complexCards:Object.keys(complex45).length};};E43.version='0.45';
-const audit45base=auditHTML32;auditHTML32=function(){return '<h3>V0.45 · Extra kosten en complexe keuzes</h3><p>11 kaarten met extra speelkosten, 3 complexe unit-abilities. De nieuwe routes zijn nog niet volledig gecertificeerd.</p>'+audit45base().replaceAll('V0.44','V0.45');};
+const audit45base=auditHTML32;auditHTML32=function(){return '<h3>V0.45 · Extra kosten en complexe keuzes</h3><p>12 kaarten met extra speelkosten, 10 complexe unit-abilities. De nieuwe routes zijn nog niet volledig gecertificeerd.</p>'+audit45base().replaceAll('V0.44','V0.45');};
 const rules45base=renderRules;renderRules=function(){return rules45base().replaceAll('V0.44','V0.45');};
 const lobby45base=realLobby;realLobby=function(){return lobby45base().replaceAll('V0.44','V0.45');};
 const render45base=render;render=function(){render45base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.45';};
+
+
+/* V0.46: reusable trash-casting, tag recovery, XP choices and optional combat effects. */
+extraRules45['Entrenched Boar']={kind:'ready',ready:true,root:true};
+const complex46={
+ "Fizz, Trickster":{event:'play',op:'trashCast',max:3},
+ "Kai'Sa, Evolutionary":{event:'conquer',op:'trashCast',score:true},
+ 'Starhound':{event:'play',op:'animalRecover'},
+ 'Windsinger':{event:'play',op:'optionalBounce'},
+ 'Insightful Investigator':{event:'play',op:'investigate'},
+ 'Overzealous Fan':{event:'defend',op:'sacRecall'},
+ 'Card Sharp':{event:'play',op:'goldOffer'}
+};
+const class46base=classify;
+classify=function(c){let b=class46base(c),x=complex46[c.n];if(c.t!=='Unit'||!x)return b;let m={...b.unit28};m[x.event]=[{op:'v46:'+x.op,count:0,rule46:x}];return {...b,unit28:m,complex46:x,...(c.n==='Windsinger'?{hidden15:true,hiddenPlayable15:true}:{}),mode:'Gedeeltelijk: V0.46 · '+x.op+' (gerichte testkandidaat)'};};
+const candidates46base=extraCandidates45;
+extraCandidates45=function(g,p,h,c){return c.extra45?.kind==='ready'?['ready']:candidates46base(g,p,h,c);};
+const add46base=addUnit;
+addUnit=function(g,p,h,f,acc){let x=context45;add46base(g,p,h,f,acc);if(x?.g===g&&x.id===h.id&&x.rule.root){let u=unit(g,h.id);if(u){u.noMove18=true;u.ready=true;log(g,card(u).n+' · ready, kan deze beurt niet bewegen');}}};
+function offer46(g,p,h,k,more={}){choose18(g,p,h,'v46:'+k,more);}
+function animal46(h){return card(h)?.tags?.some(t=>['Bird','Cat','Dog','Poro'].includes(t));}
+function spellTrash46(g,p,ch){let q=g.p[p],out=[{k:'skip18'}];if(q.spellLock23===g.turnNo)return out;for(let h of q.trash){let c=card(h);if(c.t!=='spell'||!c.playable||c.e>ch.max46||c.costChoice20||c.custom23||c.custom24||c.partial18||/gedeeltelijk|niet automatisch|niet actief/i.test(c.mode||''))continue;
+ for(let a of cardPlay24(g,p,h,false)){if(a.extraP23||a.additional20||a.sac23||a.spendBuff23||a.repeat||a.repeat23||a.repeatPower23)continue;let plan=payment09(g,p,0,c.d,c.p,a);if(plan)out.push({...a,k:'pick18',id:h.id});}}
+ return out;}
+const fx46base=resolveEffects;
+resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.op.startsWith('v46:'))return fx46base(g,it,c);let p=it.p,h=it.h,q=g.p[p],k=f.op.slice(4),u=unit(g,h.id);
+ if(k==='trashCast')offer46(g,p,h,k,{max46:f.rule46.score?q.score-1:f.rule46.max});
+ if(k==='animalRecover'&&q.trash.some(animal46))offer46(g,p,h,k);
+ if(k==='optionalBounce')offer46(g,p,h,k);
+ if(k==='investigate'&&g.p[1-p].hand.length){log(g,'Investigator onthult de hand van '+g.p[1-p].name);offer46(g,p,h,k);}
+ if(k==='sacRecall'&&u)offer46(g,p,h,k,{loc46:u.loc});
+ if(k==='goldOffer')offer46(g,p,h,k,{owner46:p,stage46:'self'});
+};
+const opts46base=options16;
+options16=function(g,p){let ch=g.choice16;if(!ch?.kind.startsWith('v18:v46:'))return opts46base(g,p);let q=g.p[p],k=ch.kind.slice(8),skip={k:'skip18'},pick=id=>({k:'pick18',id});
+ switch(k){case'trashCast':return spellTrash46(g,p,ch);
+ case'animalRecover':return q.trash.filter(animal46).map(h=>pick(h.id));
+ case'optionalBounce':return [skip,...allUnits(g).filter(u=>validEffectTarget(g,p,{side:'any',zone:'field',exclude14:ch.h.id,max14:3},u)&&payment09(g,p,0,'Colorless',0,{targets:[u.id]})).map(u=>pick(u.id))];
+ case'investigate':return [skip,...(xp10(g,p)>=2?g.p[1-p].hand.map(h=>pick(h.id)):[])];
+ case'sacRecall':return [skip,...(unit(g,ch.h.id)?at(g,ch.loc46,1-p).filter(u=>g.show?.combat&&g.show.attacker===u.owner&&moveAllowed27(g,u,-1)&&validEffectTarget(g,p,{side:'enemy',zone:'field'},u)&&payment09(g,p,0,'Colorless',0,{targets:[u.id]})).map(u=>pick(u.id)):[])];
+ case'goldOffer':return [skip,pick(-1)];default:return []}};
+const act46base=action;
+action=function(g,p,a){let ch=g.choice16;if(g.phase!=='choice16'||!ch?.kind.startsWith('v18:v46:'))return act46base(g,p,a);if(!a||active(g)!==p||!options16(g,p).some(x=>JSON.stringify(a)===JSON.stringify(x)))return false;let q=g.p[p],k=ch.kind.slice(8),picked=a.k==='pick18';restore21(g,ch);
+ if(k==='trashCast'&&picked){let h=q.trash.find(x=>x.id===a.id),c=card(h),plan=payment09(g,p,0,c.d,c.p,a);if(!plan)return false;pay(g,p,plan);q.trash=q.trash.filter(x=>x!==h);q.played++;q.spells++;chain15(g,p,h,{...a,k:'play'});let item=g.chain.at(-1);item.recycle46=true;log(g,card(ch.h).n+' speelt '+c.n+' vanuit trash (alleen Power)');}
+ if(k==='animalRecover'&&picked){let h=q.trash.find(x=>x.id===a.id);q.trash=q.trash.filter(x=>x!==h);q.hand.push(h);log(g,'Starhound · '+card(h).n+' terug naar hand');}
+ if(k==='optionalBounce'&&picked){let u=unit(g,a.id),plan=payment09(g,p,0,'Colorless',0,{targets:[u.id]});if(plan){pay(g,p,plan);bounce18(g,u);}}
+ if(k==='investigate'&&picked){let opp=g.p[1-p],h=opp.hand.find(x=>x.id===a.id);q.xp=xp10(g,p)-2;opp.hand=opp.hand.filter(x=>x!==h);opp.trash.push(h);log(g,'Investigator · 2 XP · discard '+card(h).n);draw(g,1-p,1);}
+ if(k==='sacRecall'&&picked){let u=unit(g,a.id),src=unit(g,ch.h.id),plan=payment09(g,p,0,'Colorless',0,{targets:[u.id]});if(src&&plan){pay(g,p,plan);kill(g,src);move23(g,u,-1);log(g,'Overzealous Fan offert zichzelf · move '+card(u).n+' naar base');}}
+ if(k==='goldOffer'){if(picked){gold19(g,p);if(ch.stage46==='opponent')gold19(g,ch.owner46);}if(ch.stage46==='self')offer46(g,1-p,ch.h,k,{owner46:p,stage46:'opponent'});}
+ cleanup21(g);stageContests(g);return true;};
+const resolve46base=resolve;
+resolve=function(g,it){let r=resolve46base(g,it);if(it.recycle46){let p=owner24(g,it.h.id,it.p),q=g.p[p],h=q.trash.find(x=>x.id===it.h.id);if(h){q.trash=q.trash.filter(x=>x!==h);q.deck.push(h);log(g,card(h).n+' · gerecycled na spelen uit trash');}}return r;};
+const label46base=label15;
+label15=function(g,p,a){let ch=g.choice16;if(ch?.kind.startsWith('v18:v46:')){let k=ch.kind.slice(8),q=g.p[p];if(a.k==='skip18')return 'Overslaan';if(k==='goldOffer')return 'Speel een Gold token exhausted';if(k==='trashCast'){let h=q.trash.find(x=>x.id===a.id);return 'Speel '+card(h).n+' · '+card(h).p+'P'+(a.targets?.length?' · '+a.targets.map(i=>target17(g,i)).join(', '):'');}if(k==='animalRecover')return 'Neem '+card(q.trash.find(x=>x.id===a.id)).n+' terug';if(k==='investigate')return 'Betaal 2 XP · discard '+card(g.p[1-p].hand.find(x=>x.id===a.id)).n;if(k==='optionalBounce')return 'Return '+card(unit(g,a.id)).n+' naar hand';if(k==='sacRecall')return 'Offer Fan · move '+card(unit(g,a.id)).n+' naar base';}
+ if(a.extra45==='ready')return label46base(g,p,a)+' · kan deze beurt niet bewegen';return label46base(g,p,a);};
+const ai46base=ai;
+ai=function(g,p){if(g.choice16?.kind.startsWith('v18:v46:')){let k=g.choice16.kind.slice(8),opts=legal(g,p);if(k==='optionalBounce')return opts.find(a=>a.k==='pick18'&&unit(g,a.id)?.owner!==p)||opts[0];if(k==='sacRecall')return opts.find(a=>a.k==='pick18'&&might(g,unit(g,a.id))>=3)||opts[0];return opts.find(a=>a.k==='pick18')||opts[0];}return ai46base(g,p)};
+Object.assign(opNames17,{'v46:trashCast':'Speel spell uit trash','v46:animalRecover':'Dier uit trash terughalen','v46:optionalBounce':'Optioneel return naar hand','v46:investigate':'2 XP · discard en draw','v46:sacRecall':'Offer unit · move aanvaller','v46:goldOffer':'Optionele Gold token'});
+const reg46base=registry43;registry43=function(){let r=reg46base();return {...r,version:'0.46',choiceCards46:Object.keys(complex46)}};
+const report46base=report41;report41=function(){return {...report46base(),version:'0.46',choiceCards46:Object.keys(complex46).length}};E43.version='0.46';
+const audit46base=auditHTML32;auditHTML32=function(){return '<h3>V0.46 · Trash, XP en optionele abilities</h3><p>12 extra-kostenkaarten, 10 nieuwe complexe effectroutes. Nog niet individueel gecertificeerd.</p>'+audit46base().replaceAll('V0.45','V0.46')};
+const rules46base=renderRules;renderRules=function(){return rules46base().replaceAll('V0.45','V0.46')};
+const lobby46base=realLobby;realLobby=function(){return lobby46base().replaceAll('V0.45','V0.46')};
+const render46base=render;render=function(){render46base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.46';};
 
 render();
 boot();
