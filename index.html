@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.46 · Trash and Choices</title><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.53 · Entry and Deathknell</title><style>
 :root{color-scheme:dark;--bg:#0b1019;--panel:#0f1d33;--line:#315274;--gold:#8fd3ff;--muted:#b2c6dd;--blue:#8dc9ff;--red:#ffa5a1}*{box-sizing:border-box}
 html,body{min-height:100dvh;overflow-x:hidden} body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (orientation:landscape){ main{padding:10px 10px calc(10px + env(safe-area-inset-bottom)); max-width:1400px} header{gap:8px} section,.panel{padding:12px} .layout{grid-template-columns:minmax(0,1fr) 250px;gap:10px} .hand{min-height:118px} }
@@ -2810,7 +2810,7 @@ const options34=options16;options16=function(g,p){let c=g.choice16;if(c?.kind===
 const label34=label15;label15=function(g,p,a){if(g.choice16?.kind==='v18:offer34')return a.k==='skip18'?'Overslaan':'Exhaust · '+(g.choice16.effect34==='gold'?'Gold token':'Draw 1');if(a.k==='legendAct15'&&a.op==='pyke34')return 'Return '+cardName34(unit(g,a.targets[0]))+' · Gold token · 1 Energy';return label34(g,p,a)};
 const legend34=legendOptions15;legendOptions15=function(g,p){let xs=legend34(g,p);if(leg15(g,p)==='pyke34'&&g.phase==='main'&&legs15(g,p).ready)for(let u of g.p[p].units.filter(u=>u.loc>=0)){let a=opt16(g,p,'pyke34',[u.id],1);if(a)xs.push(a)}return xs};
 const add34=addUnit;addUnit=function(g,p,h,f,acc){add34(g,p,h,f,acc);let u=unit(g,h.id);if(!u)return;if(is34(u,'Seraphine, Not Alone'))fire34(g,p,u,'recruit');if(!h.token)for(let x of gear34(g,p,'Titanic Shrine'))if(x.ready&&allUnits(g).every(v=>v.id===u.id||might(g,u)>might(g,v)))fire34(g,p,x,'offerDraw');};
-const kill34=kill;kill=function(g,u){if(!u)return;let p=u.owner,alone=at(g,u.loc,p).length===1,wasBuff=!!u.permBuff,wasStun=!!u.stun,exists=!!unit(g,u.id);kill34(g,u);if(!exists||unit(g,u.id))return;if(is34(u,'Lonely Poro')&&alone)pending14(g,p,u,[{op:'draw',count:0,n:1}]);if(wasBuff)for(let h of gear34(g,p,'Vanguard Helm'))pending14(g,p,h,[target34('buff','friendly')]);if(leg15(g,1-p)==='sivir34')legs15(g,1-p).ready=true;/* Solari: only kill events during effects controlled by the opponent, not simply any death. */if(wasStun&&g.source34===1-p)for(let h of gear34(g,1-p,'Solari Shrine'))if(h.ready)fire34(g,1-p,h,'offerDraw');};
+const kill34=kill;kill=function(g,u){if(!u)return;let p=u.owner,alone=at(g,u.loc,p).length===1,wasBuff=!!u.permBuff,wasStun=!!u.stun,exists=!!unit(g,u.id);kill34(g,u);if(!exists||unit(g,u.id))return;if(is34(u,'Lonely Poro')&&alone&&!cfg28(u).death?.some(f=>f.op==='u28:lonelyDraw'))pending14(g,p,u,[{op:'draw',count:0,n:1}]);if(wasBuff)for(let h of gear34(g,p,'Vanguard Helm'))pending14(g,p,h,[target34('buff','friendly')]);if(leg15(g,1-p)==='sivir34')legs15(g,1-p).ready=true;/* Solari: only kill events during effects controlled by the opponent, not simply any death. */if(wasStun&&g.source34===1-p)for(let h of gear34(g,1-p,'Solari Shrine'))if(h.ready)fire34(g,1-p,h,'offerDraw');};
 const gearKill34=gearKill18;gearKill18=function(g,p,h){let before=g.p[p].gear.some(x=>x.id===h.id);gearKill34(g,p,h);if(before&&!g.p[p].gear.some(x=>x.id===h.id)&&is34(h,'Scrapheap'))pending14(g,p,h,[{op:'draw',n:1,count:0}])};
 const pay34=pay;pay=function(g,p,a){pay34(g,p,a);if(a?.recycle?.length&&leg15(g,p)==='sivir34'&&legs15(g,p).ready&&!g.pending16?.some(c=>c.h.id===legs15(g,p).id&&c.kind==='v18:offer34'))fire34(g,p,legs15(g,p),'offerGold',{legend:true});};
 const score34=score;score=function(g,p,f,hold){let before=g.p[p].scored.includes(f);score34(g,p,f,hold);if(before||!g.p[p].scored.includes(f)||g.winner!==null)return;
@@ -4112,6 +4112,48 @@ const reg52base=registry43;registry43=function(){return {...reg52base(),version:
 const report52base=report41;report41=function(){return {...report52base(),version:'0.52',empCards52:cards52.size}};E43.version='0.52';
 const rules52base=renderRules;renderRules=function(){return '<section><h2>V0.52 · Empower en survival</h2><p>Vijf nieuwe effectroutes. Soraka simultane sterfte, indirecte keuzes voor Hungry Wolf en speciale Empower-combinaties zijn nog niet volledig gecertificeerd.</p></section>'+rules52base()};
 const lobby52base=realLobby;realLobby=function(){return lobby52base().replaceAll('V0.51','V0.52')};
+
+
+/* V0.53 — targeted entry effects, continuous Might, movement and Deathknell. */
+const cards53=new Set(['Captain Farron','Wizened Elder','Bilgewater Bully','Determined Sentry','Kadregrin the Infernal','Suave Negotiator','Riptide Rex','Sandshifter','Field Musicians','Evershade Stalker','Carrion Dredger','Hunting Dog']);
+const entry53=new Map([['Kadregrin the Infernal','mightyDraw'],['Suave Negotiator','bothDraw'],['Riptide Rex','damage'],['Sandshifter','kill'],['Field Musicians','might'],['Evershade Stalker','discard']]);
+const isBirdDeath53=n=>n==='Carrion Dredger'||n==='Hunting Dog';
+const cls53base=classify;classify=function(c){let b=cls53base(c);if(c.t!=='Unit'||!cards53.has(c.n)||!b.playable)return b;let k={...b,mode:'Gedeeltelijk: V0.53 · '+c.n+' · gerichte effectroute',unit28:{...b.unit28}};
+ if(entry53.has(c.n)){k.unit28.play=[{op:'v53:'+entry53.get(c.n),count:0}];delete k.onPlay;}
+ if(isBirdDeath53(c.n)){k.unit28.death=[ufx28('token',{name:'Bird',n:1,base:true})];delete k.deathFx;delete k.death09;delete k.death11;delete k.deathToken11;}
+ if(c.n==='Determined Sentry')k.noBase14=true;
+ return k;
+};
+function extraMight53(g,u){let n=0;if(is51(u,'Wizened Elder')&&u.permBuff)n++;if(g.show?.combat&&g.show.f===u.loc&&g.show.attacker===u.owner)n+=at(g,u.loc,u.owner).filter(v=>v.id!==u.id&&is51(v,'Captain Farron')).length;return n;}
+const might53base=might;might=function(g,u){return Math.max(0,might53base(g,u)+extraMight53(g,u));};
+const gank53base=canGank10;canGank10=function(g,u){return gank53base(g,u)||!!(u?.permBuff&&is51(u,'Bilgewater Bully'));};
+function noBase53(g,a){return a?.k==='move'&&a.dest===-1&&a.ids?.some(i=>is51(unit(g,i),'Determined Sentry'));}
+const move53base=moveOK;moveOK=function(g,p,a){return !noBase53(g,{...a,k:'move'})&&move53base(g,p,a);};
+const legal53base=legal;legal=function(g,p){return legal53base(g,p).filter(a=>!noBase53(g,a));};
+function targets53(g,p,k){let rule=k==='might'?{side:'any',zone:'any'}:{side:'enemy',zone:k==='damage'?'field':'any'};return allUnits(g).filter(u=>validEffectTarget(g,p,rule,u)&&(k!=='kill'||might(g,u)<=3)&&payment09(g,p,0,'Colorless',0,{targets:[u.id]}));}
+function choices53(g,p,c){return targets53(g,p,c.kind.slice(8)).map(u=>({k:'pick18',id:u.id}));}
+const opt53base=options16;options16=function(g,p){let c=g.choice16;return c?.kind.startsWith('v18:v53:')?choices53(g,p,c):opt53base(g,p);};
+const flush53base=flush16;flush16=function(g){let c=g.pending16?.[0];if(c?.kind.startsWith('v18:v53:')&&g.winner===null&&['main','focus','chain'].includes(g.phase)){g.pending16.shift();g.choice16={...c,phase:g.phase,focus:g.focus};g.phase='choice16';g.focus=c.p;if(!choices53(g,c.p,g.choice16).length){restore21(g,g.choice16);flush16(g);}return;}return flush53base(g);};
+const fx53base=resolveEffects;resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.op.startsWith('v53:'))return fx53base(g,it,c);let p=it.p,k=f.op.slice(4);
+ if(k==='mightyDraw'){let n=g.p[p].units.filter(u=>might(g,u)>=5).length;draw(g,p,n);log(g,'Kadregrin · Draw '+n+' (Mighty units)');return;}
+ if(k==='bothDraw'){draw(g,p,1);draw(g,1-p,1);log(g,'Suave Negotiator · beide spelers Draw 1');return;}
+ if(k==='discard'){(g.discardQueue14??=[]).push({p,n:1,draw:1});return;}
+ if(targets53(g,p,k).length)choose18(g,p,it.h,'v53:'+k,{mandatory:true});
+};
+const act53base=action;action=function(g,p,a){if(!a||noBase53(g,a))return false;let ch=g.choice16;if(g.phase!=='choice16'||!ch?.kind.startsWith('v18:v53:'))return act53base(g,p,a);
+ if(active(g)!==p||!choices53(g,p,ch).some(x=>JSON.stringify(x)===JSON.stringify(a)))return false;let u=unit(g,a.id),k=ch.kind.slice(8),plan=payment09(g,p,0,'Colorless',0,{targets:[u.id]});if(!plan)return false;pay(g,p,plan);
+ if(u.owner!==p){let q=g.p[p];q.enemyChosen52=g.turnNo;q.targets35=(q.targetTurn35===g.turnNo?q.targets35||0:0)+1;q.targetTurn35=g.turnNo;}
+ restore21(g,ch);log(g,card(ch.h).n+' · '+card(u).n+' · '+({damage:'6 damage',kill:'Kill',might:'+3 Might'}[k]));
+ if(k==='damage')deal23(g,u,6);if(k==='kill')kill(g,u);if(k==='might')u.buff+=3;cleanup21(g);drain50(g);return true;
+};
+const label53base=label15;label15=function(g,p,a){let c=g.choice16;if(c?.kind.startsWith('v18:v53:')){let u=unit(g,a.id);return ({damage:'Deal 6 · ',kill:'Kill · ',might:'+3 Might · '}[c.kind.slice(8)]||'Kies · ')+card(u).n;}return label53base(g,p,a);};
+const ai53base=ai;ai=function(g,p){let c=g.choice16;if(c?.kind.startsWith('v18:v53:')){let k=c.kind.slice(8),opts=choices53(g,p,c);return opts.sort((a,b)=>{let x=unit(g,a.id),y=unit(g,b.id);let val=u=>k==='might'?(u.owner===p?10:-10)+(u.loc>=0?3:0)+might(g,u):k==='damage'?(might(g,u)-u.damage<=6?20:0)+might(g,u):might(g,u);return val(y)-val(x);})[0];}return ai53base(g,p);};
+Object.assign(opNames17,{'v53:mightyDraw':'Draw per Mighty unit','v53:bothDraw':'Beide spelers Draw 1','v53:discard':'Discard 1 · Draw 1','v53:damage':'Kies vijand op battlefield · 6 damage','v53:kill':'Kies vijand met max 3 Might · Kill','v53:might':'Kies unit · +3 Might'});
+const render53base=render;render=function(){render53base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.53';};
+const reg53base=registry43;registry43=function(){return {...reg53base(),version:'0.53',effectCards53:[...cards53]}};
+const rep53base=report41;report41=function(){return {...rep53base(),version:'0.53',effectCards53:cards53.size}};E43.version='0.53';
+const rules53base=renderRules;renderRules=function(){return '<section><h2>V0.53 · Entry, Might en Deathknell</h2><p>12 gerichte kaartroutes. Targetkeuze, Deflect, Mighty, tijdelijke Might, Ganking, terugbeweging en Bird Deathknell. Complexe interacties nog niet volledig gecertificeerd.</p></section>'+rules53base()};
+const lobby53base=realLobby;realLobby=function(){return lobby53base().replaceAll('V0.52','V0.53')};
 
 render();
 boot();
