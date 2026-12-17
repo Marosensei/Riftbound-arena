@@ -3729,7 +3729,7 @@ const free45base=cardPlay24;cardPlay24=function(g,p,h,ignore){return card(h)?.ex
 const freeExec45base=playCard24;playCard24=function(g,p,h,a,ignore){return card(h)?.extra45?.mandatory?false:freeExec45base(g,p,h,a,ignore);};
 function offer45(g,p,h,k,more={}){choose18(g,p,h,'v45:'+k,more)}
 const fx45base=resolveEffects;
-resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.op.startsWith('v45:'))return fx45base(g,it,c);
+resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.op?.startsWith('v45:'))return fx45base(g,it,c);
  let p=it.p,q=g.p[p],op=f.op.slice(4),h=it.h;
  if(op==='killGear')offer45(g,p,h,'killGear');
  if(op==='discardKill'&&q.hand.length)offer45(g,p,h,'discardKill');
@@ -3812,7 +3812,7 @@ function spellTrash46(g,p,ch){let q=g.p[p],out=[{k:'skip18'}];if(q.spellLock23==
  for(let a of cardPlay24(g,p,h,false)){if(a.extraP23||a.additional20||a.sac23||a.spendBuff23||a.repeat||a.repeat23||a.repeatPower23)continue;let plan=payment09(g,p,0,c.d,c.p,a);if(plan)out.push({...a,k:'pick18',id:h.id});}}
  return out;}
 const fx46base=resolveEffects;
-resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.op.startsWith('v46:'))return fx46base(g,it,c);let p=it.p,h=it.h,q=g.p[p],k=f.op.slice(4),u=unit(g,h.id);
+resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.op?.startsWith('v46:'))return fx46base(g,it,c);let p=it.p,h=it.h,q=g.p[p],k=f.op.slice(4),u=unit(g,h.id);
  if(k==='trashCast')offer46(g,p,h,k,{max46:f.rule46.score?q.score-1:f.rule46.max});
  if(k==='animalRecover'&&q.trash.some(animal46))offer46(g,p,h,k);
  if(k==='optionalBounce')offer46(g,p,h,k);
