@@ -4077,6 +4077,42 @@ const report51base=report41;report41=function(){return {...report51base(),versio
 const rules51base=renderRules;renderRules=function(){return '<section><h2>V0.51 · Combat en permanente effecten</h2><p>Acht effectroutes. Ezreal heeft discard/draw; zijn korting op extra kosten en de bijzondere Shield- en spellkostencombinaties moeten verder worden getest.</p></section>'+rules51base()};
 const lobby51base=realLobby;realLobby=function(){return lobby51base().replaceAll('V0.50','V0.51')};
 
+
+/* V0.52 — Empower transfer, survival, conditional abilities. */
+const cards52=new Set(['Dame the Despoiler','Profiteer','Soraka, Wanderer','Affectionate Poro','Hungry Wolf']);
+const class52base=classify;classify=function(c){let b=class52base(c);if(c.t!=='Unit'||!cards52.has(c.n))return b;let k={...b,mode:'Gedeeltelijk: V0.52 · '+c.n+' · effectroute; randgevallen nader te testen'};if(c.n==='Dame the Despoiler'){k.unit37={...k.unit37,emp:{energy:5,power:1}};delete k.emp14;k.activation={energy:0,exhaust:false,timing:'main',fx:[{op:'u37:emp',count:0}]};}if(c.n==='Soraka, Wanderer')k.backline=true;return k;};
+function controlled52(g,p){return [...g.p[p].units,...g.p[p].gear,legs15(g,p)].filter(Boolean);}
+function source52(g,p,i){return controlled52(g,p).find(h=>h.id===i);}
+const add52base=addUnit;addUnit=function(g,p,h,f,acc){add52base(g,p,h,f,acc);let u=unit(g,h.id);if(u&&!h.token&&is51(u,'Profiteer'))emit51(g,u,'profiteer52');};
+const kill52base=kill;kill=function(g,u){if(u&&unit(g,u.id)){let s=at(g,u.loc,u.owner).find(v=>v.id!==u.id&&is51(v,'Soraka, Wanderer')&&might(g,v)>might(g,u));if(s){u.damage=0;u.decreeHit=false;u.ready=false;u.loc=-1;log(g,'Soraka · '+card(u).n+' healed, exhausted en recalled in plaats van dood');return;}}return kill52base(g,u);};
+function recordDamage52(g){for(let u of allUnits(g))if(is51(u,'Affectionate Poro')&&u.damage>0)u.damageTurn52=g.turnNo;}
+const heal52base=heal;heal=function(g){recordDamage52(g);return heal52base(g);};
+const combat52base=completeCombat;completeCombat=function(g){let s=g.show,real=!!s?.combat&&at(g,s.f,0).length&&at(g,s.f,1).length,ids=real?allUnits(g).filter(u=>u.loc===s.f&&is51(u,'Affectionate Poro')).map(u=>u.id):[];recordDamage52(g);let ret=combat52base(g);if(real&&g.show!==s&&g.winner===null)for(let id of ids){let u=unit(g,id);if(u&&u.damageTurn52!==g.turnNo)emit51(g,u,'poro52');}return ret;};
+function dameTriggers52(g){if(!g.show?.combat)return;let s=g.show,seen=s.seenDame52??=[];for(let u of allUnits(g).filter(u=>u.loc===s.f&&is51(u,'Dame the Despoiler'))){if(seen.includes(u.id))continue;seen.push(u.id);if(empCount37(u))emit51(g,u,'dame52');}}
+function options52(g,p,c){let k=c.kind.slice(8),u=unit(g,c.h.id),out=[];if(k==='dame52'){if(!u)return [];for(let v of allUnits(g))if(v.loc===u.loc&&validEffectTarget(g,p,{side:'any',zone:'any'},v)&&payment09(g,p,0,'Colorless',0,{targets:[v.id]}))out.push({k:'pick18',id:v.id});return out;}if(k==='profiteer52')return [{k:'skip18'},...controlled52(g,p).filter(h=>h.empowered14).map(h=>({k:'pick18',id:h.id}))];if(k==='empower52')return controlled52(g,p).filter(h=>!h.empowered14).map(h=>({k:'pick18',id:h.id}));return out;}
+const opts52base=options16;options16=function(g,p){let c=g.choice16;if(['v18:v52:dame52','v18:v52:profiteer52','v18:v52:empower52'].includes(c?.kind))return options52(g,p,c);return opts52base(g,p);};
+const fx52base=resolveEffects;resolveEffects=function(g,it,c){let f=c.fx?.length===1&&c.fx[0],op=f?.op;if(op==='v51:poro52'){draw(g,it.p,1);log(g,'Affectionate Poro · geen damage deze beurt · Draw 1');return;}if(op==='v51:wolf52'){let u=unit(g,it.h.id);if(u){u.ready=true;u.buff++;}return;}if(op==='v51:dame52'||op==='v51:profiteer52'){let k=op.slice(4),p=it.p,ch={kind:'v18:v52:'+k,h:it.h};if(options52(g,p,ch).some(a=>a.k==='pick18'))choose18(g,p,it.h,'v52:'+k,{mandatory:k==='dame52'});return;}return fx52base(g,it,c);};
+const legal52base=legal;legal=function(g,p){let out=legal52base(g,p);if(g.winner!==null||g.phase!=='main'||active(g)!==p||g.p[p].enemyChosen52!==g.turnNo)return out;for(let u of g.p[p].units)if(is51(u,'Hungry Wolf')&&u.wolfTurn52!==g.turnNo&&payment09(g,p,0,'Order',1,{}))out.push({k:'wolf52',id:u.id});return out;};
+const action52base=action,depth52=new WeakSet();action=function(g,p,a){if(!a)return false;let outer=!depth52.has(g),ch=g.choice16,chosen=outer&&[...(a.targets||[]),...(a.target!=null?[a.target]:[])].some(id=>unit(g,id)?.owner===1-p);if(outer)depth52.add(g);let ret=false;
+ try{if(a.k==='wolf52'){if(!legal(g,p).some(x=>JSON.stringify(x)===JSON.stringify(a)))return false;let u=unit(g,a.id),plan=payment09(g,p,0,'Order',1,{});if(!plan)return false;pay(g,p,plan);u.wolfTurn52=g.turnNo;queueAbility(g,p,u,{targets:[]},[{op:'v51:wolf52',count:0}]);ret=true;}
+ else if(g.phase==='choice16'&&ch?.kind.startsWith('v18:v52:')){if(active(g)!==p||!options16(g,p).some(x=>JSON.stringify(x)===JSON.stringify(a)))return false;let k=ch.kind.slice(8),v=source52(g,p,a.id),u=unit(g,ch.h.id);if(k==='dame52'&&a.k==='pick18'){v=unit(g,a.id);let plan=payment09(g,p,0,'Colorless',0,{targets:[v.id]});if(!plan)return false;pay(g,p,plan);chosen=v.owner!==p;u.buff+=Math.max(0,might(g,v)-might(g,u))+1;log(g,'Dame the Despoiler · Might verhoogd naar '+might(g,u));}
+ restore21(g,ch);
+ if(k==='profiteer52'&&a.k==='pick18'&&v){v.empowered14=false;delete v.empCount37;log(g,'Profiteer · disempower '+card(v).n);choose18(g,p,ch.h,'v52:empower52',{mandatory:true});}
+ if(k==='empower52'&&v){v.empowered14=true;v.empCount37=1;log(g,'Profiteer · empower '+card(v).n);}
+ cleanup21(g);ret=true;}else ret=action52base(g,p,a);
+ if(ret&&outer){if(chosen)g.p[p].enemyChosen52=g.turnNo;recordDamage52(g);dameTriggers52(g);drain50(g);}return ret;
+ }finally{if(outer)depth52.delete(g);}};
+const label52base=label15;label15=function(g,p,a){let ch=g.choice16;if(a.k==='wolf52')return 'Hungry Wolf · betaal 1 Order Power · Ready en +1 Might';if(ch?.kind.startsWith('v18:v52:')){if(a.k==='skip18')return 'Overslaan';let k=ch.kind.slice(8),h=k==='dame52'?unit(g,a.id):source52(g,p,a.id);return ({dame52:'Kies Might van ',profiteer52:'Disempower ',empower52:'Empower '}[k]||'Kies ')+card(h).n;}return label52base(g,p,a);};
+const ai52base=ai;ai=function(g,p){if(g.choice16?.kind.startsWith('v18:v52:')){let opts=options16(g,p),k=g.choice16.kind.slice(8);if(k==='dame52')return opts.sort((a,b)=>might(g,unit(g,b.id))-might(g,unit(g,a.id)))[0];if(k==='empower52')return opts.find(a=>cfg37(unit(g,a.id)).emp)||opts[0];return opts[0];}let a=ai52base(g,p);if(a?.k==='end'){let x=legal(g,p).find(a=>a.k==='wolf52'&&!unit(g,a.id)?.ready);if(x)return x;}return a;};
+function openWolf52(i){let a=legal(game,0).find(a=>a.k==='wolf52'&&a.id===i);if(a)sheet15('Hungry Wolf',[{label:label15(game,0,a),primary:true,fn:()=>human(a)}]);}
+const card52base=gameCard;gameCard=function(h,kind,acts=legal(game,0)){let s=card52base(h,kind,acts);if(kind==='unit'&&acts.some(a=>a.k==='wolf52'&&a.id===h.id))s=s.replace(/(<div[^>]*class="gamecard[^>]*>)/,'$1<button class="abilitypin" aria-label="Hungry Wolf ability" onclick="event.stopPropagation();openWolf52('+h.id+')">⚡</button>');return s;};
+Object.assign(opNames17,{'v51:poro52':'Combat eindigt · geen damage · Draw 1','v51:wolf52':'Ready en +1 Might','v51:dame52':'Empowered · Might overnemen +1','v51:profiteer52':'Empower overdragen'});
+const render52base=render;render=function(){render52base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.52';};
+const reg52base=registry43;registry43=function(){return {...reg52base(),version:'0.52',empCards52:[...cards52]}};
+const report52base=report41;report41=function(){return {...report52base(),version:'0.52',empCards52:cards52.size}};E43.version='0.52';
+const rules52base=renderRules;renderRules=function(){return '<section><h2>V0.52 · Empower en survival</h2><p>Vijf nieuwe effectroutes. Soraka simultane sterfte, indirecte keuzes voor Hungry Wolf en speciale Empower-combinaties zijn nog niet volledig gecertificeerd.</p></section>'+rules52base()};
+const lobby52base=realLobby;realLobby=function(){return lobby52base().replaceAll('V0.51','V0.52')};
+
 render();
 boot();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pending31){e.preventDefault();closePay31(true)}else closeInspect()}});
