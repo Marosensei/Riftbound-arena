@@ -3924,6 +3924,41 @@ const rules47base=renderRules;renderRules=function(){return rules47base().replac
 const lobby47base=realLobby;realLobby=function(){return lobby47base().replaceAll('V0.46','V0.47')};
 const render47base=render;render=function(){render47base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.47';};
 
+
+/* V0.48 — Hold discounts and zone-aware reveal play. */
+const revealCards48=new Set(['Void Drone','Needlessly Large Yordle','Udyr, Wildman','Reckless Innovator','Aphelios, Exalted','Master Yi, Unstoppable']);
+const class48base=classify;
+classify=function(c){let b=class48base(c);if(c.t==='Unit'&&c.n==='Void Drone')return {...b,mode:'Gedeeltelijk: V0.48 · korting vanuit reveal/banish routes; andere routes nader te testen'};if(c.t==='Unit'&&c.n==='Needlessly Large Yordle')return {...b,mode:'Gedeeltelijk: V0.48 · Shield 5, Tank en Hold-korting (testkandidaat)'};return b};
+const score48base=score;
+score=function(g,p,f,hold){let q=g.p[p],before=q.score,eligible=hold&&!q.scored.includes(f)&&g.winner===null;let ret=score48base(g,p,f,hold);if(eligible&&q.scored.includes(f)&&q.score>before){if(q.holdTurn48!==g.turnNo){q.holdTurn48=g.turnNo;q.holdPoints48=0}q.holdPoints48++;}return ret;};
+let outside48=null;
+function withOutside48(g,p,fn){let prior=outside48;outside48={g,p};try{return fn()}finally{outside48=prior}}
+function withReveals48(g,p,fn){let changed=[];for(let c of Object.values(pool))if(revealCards48.has(c.n)&&c.playable&&!c.extra45?.mandatory){changed.push([c,c.mode]);c.mode='Effectroute V0.48 · reveal';}
+ try{return withOutside48(g,p,fn)}finally{for(let [c,m] of changed)c.mode=m;}}
+const cost48base=cost;
+cost=function(g,p,c,acc){let [e,w]=cost48base(g,p,c,acc),q=g.p[p];if(c.n==='Void Drone'&&outside48?.g===g&&outside48.p===p)e=Math.max(acc?1:0,e-2);
+ if(c.n==='Needlessly Large Yordle'&&q.holdTurn48===g.turnNo){let n=q.holdPoints48||0;e=Math.max(acc?1:0,e-2*n);w=Math.max(acc?1:0,w-n);}return [e,w]};
+const rushCost48base=rushCost18;
+rushCost18=function(g,p,c,acc=false){return withOutside48(g,p,()=>rushCost48base(g,p,c,acc));};
+const rushOptions48base=rushOptions18;
+rushOptions18=function(g,p){return withReveals48(g,p,()=>rushOptions48base(g,p));};
+const revealOptions48base=revealOptions15;
+revealOptions15=function(g,p){return withReveals48(g,p,()=>revealOptions48base(g,p));};
+const revealChoices48base=revealChoices45;
+revealChoices45=function(g,p,ch){return withReveals48(g,p,()=>revealChoices48base(g,p,ch));};
+function isReveal48(g,a){return a?.k==='revealUnit15'&&g.phase==='reveal15'||a?.k==='pick18'&&['v18:voidrush','v18:v45:revealPlay'].includes(g.choice16?.kind);}
+const act48base=action;
+action=function(g,p,a){if(isReveal48(g,a))return withOutside48(g,p,()=>act48base(g,p,a));return act48base(g,p,a);};
+const label48base=label15;
+label15=function(g,p,a){return isReveal48(g,a)?withOutside48(g,p,()=>label48base(g,p,a)):label48base(g,p,a);};
+const registry48base=registry43;
+registry43=function(){return {...registry48base(),version:'0.48',zoneCards48:['Void Drone','Needlessly Large Yordle'],revealCards48:[...revealCards48]}};
+const report48base=report41;report41=function(){return {...report48base(),version:'0.48',zoneCards48:2,revealCards48:revealCards48.size}};E43.version='0.48';
+const audit48base=auditHTML32;auditHTML32=function(){return '<h3>V0.48 · Reveal en Hold</h3><p>Void Drone krijgt zijn zonekorting bij Void Rush en beide Rek’Sai reveal-routes. Needlessly Large Yordle telt gescoorde Hold-punten. Zes gerichte kaarten zijn toegelaten in de reveal-keuze; overige gedeeltelijke effecten blijven geblokkeerd.</p>'+audit48base().replaceAll('V0.47','V0.48')};
+const rules48base=renderRules;renderRules=function(){return rules48base().replaceAll('V0.47','V0.48')};
+const lobby48base=realLobby;realLobby=function(){return lobby48base().replaceAll('V0.47','V0.48')};
+const render48base=render;render=function(){render48base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.48';};
+
 render();
 boot();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pending31){e.preventDefault();closePay31(true)}else closeInspect()}});
