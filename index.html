@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.42.1 · Mobile & Audio</title><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.43 · Effect Registry</title><style>
 :root{color-scheme:dark;--bg:#0b1019;--panel:#0f1d33;--line:#315274;--gold:#8fd3ff;--muted:#b2c6dd;--blue:#8dc9ff;--red:#ffa5a1}*{box-sizing:border-box}
 html,body{min-height:100dvh;overflow-x:hidden} body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (orientation:landscape){ main{padding:10px 10px calc(10px + env(safe-area-inset-bottom)); max-width:1400px} header{gap:8px} section,.panel{padding:12px} .layout{grid-template-columns:minmax(0,1fr) 250px;gap:10px} .hand{min-height:118px} }
@@ -3552,6 +3552,64 @@ const panel=board.querySelector('.arenaaction'),buttons=panel?.querySelector('.a
 const detail=panel?.querySelector('.combat31 .priority31');if(detail){const x=priorityInfo31(game);detail.title=x.detail;detail.textContent=game.phase==='assign'?'Verdeel de damage.':x.p===1?'CPU heeft priority.':x.pass?(x.chain?'CPU past · pass om af te handelen.':game.show?.combat?'CPU past · pass voor combat.':'CPU past · rond showdown af.'):'Reageer of geef priority door.';}
 const top=board.querySelector('.arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.42.2';
 };
+
+/* Riftbound Arena V0.43 — declarative rule registry and reusable effects. */
+const E43={version:'0.43',operations:new Set(),newCards:new Set()};
+// Extend existing event dispatch rather than adding a second competing trigger system.
+for(const [re,event] of [[/^When another friendly unit dies,\s*/i,'allyDeath'],[/^When an enemy unit dies,\s*/i,'enemyDeath'],[/^When I become ready,\s*/i,'onReady'],[/^When you buff me,\s*/i,'onBuff'],[/^When you hide a card,\s*/i,'hide'],[/^When you play a card from (?:face down|\[Hidden\]),\s*/i,'reveal']]){event41.push([re,[event]]);U41.events.add(event);}
+const target43base=targetSpec41;
+targetSpec41=function(s){let t=String(s).trim(),m,filter={};if((m=t.match(/\s+with (\d+) Might or (less|more)$/i))){filter[m[2].toLowerCase()==='less'?'max14':'min43']=+m[1];t=t.slice(0,m.index);}if((m=t.match(/\b(ready|exhausted|damaged|stunned|buffed)\s+(?=(?:friendly |enemy )?unit\b)/i))){filter.state43=m[1].toLowerCase();t=t.slice(0,m.index)+t.slice(m.index+m[0].length);}if((m=t.match(/^(a|an|another) (other )?(friendly |enemy )?(Mech|Dragon|Poro|Bird|Cat|Dog|Recruit|Sprite)( here| at a battlefield| in your base)?$/i))){filter.tag28=m[4][0].toUpperCase()+m[4].slice(1).toLowerCase();t=m[1]+' '+(m[2]||'')+(m[3]||'')+'unit'+(m[5]||'');}let r=target43base(t);return r?{...r,...filter}:null;};
+const valid43base=validEffectTarget;validEffectTarget=function(g,p,f,u){if(!valid43base(g,p,f,u))return false;if(f.min43!=null&&might(g,u)<f.min43)return false;switch(f.state43){case'ready':return !!u.ready;case'exhausted':return !u.ready;case'damaged':return u.damage>0;case'stunned':return !!u.stun;case'buffed':return !!u.permBuff;default:return true;}};
+const op43base=op41;op41=function(s){s=s.trim().replace(/\.$/,'');let m,t;const made=(op,extra={})=>({op:'v43:'+op,...extra});
+ if((m=s.match(/^kill all (enemy |friendly )?units(?: (here|at battlefields|in bases))?$/i)))return made('areaKill',{side:m[1]?.trim().toLowerCase()||'any',where:m[2]||'any'});
+ if(/^kill all gear$/i.test(s))return made('allGear');
+ if((m=s.match(/^deal (\d+) to all (enemy |friendly )?units (in bases|in combat)$/i)))return made('areaDamage',{n:+m[1],side:m[2]?.trim().toLowerCase()||'any',where:m[3]});
+ if((m=s.match(/^(ready|buff|exhaust|stun) your units$/i)))return made('areaStatus',{kind:m[1].toLowerCase(),side:'friendly',where:'any'});
+ if((m=s.match(/^give (.+?) \[(Assault|Shield)(?: (\d+))?\] this turn(?:\. \(\+\d+ Might while (?:it's|I'm|they're) an? (?:attacker|defender)s?\.\))?$/i))&&(t=targetSpec41(m[1])))return made('keyword',{target:t,kind:m[2].toLowerCase(),n:+m[3]||1});
+ if((m=s.match(/^give (.+?) ([+-]\d+) Might this turn, then an additional ([+-]\d+) Might this turn if it is the only unit you control there$/i))&&(t=targetSpec41(m[1])))return made('aloneMight',{target:t,n:+m[2],bonus:+m[3]});
+ if((m=s.match(/^return (.+?) to its owner's hand\. Its owner channels (\d+) runes? exhausted$/i))&&(t=targetSpec41(m[1])))return made('bounceChannel',{target:t,n:+m[2]});
+ if((m=s.match(/^double (.+?)'s Might this turn\. Give it \[Temporary\]$/i))&&(t=targetSpec41(m[1])))return made('doubleTemporary',{target:t});
+ if((m=s.match(/^ready (.+?)\. It can't move this turn\. Draw (\d+)$/i))&&(t=targetSpec41(m[1])))return made('readyRootDraw',{target:t,n:+m[2]});
+ if((m=s.match(/^draw (\d+) or channel (\d+) runes? exhausted$/i)))return made('chooseResource',{draw:+m[1],channel:+m[2]});
+ if((m=s.match(/^give (two|three|\d+) (friendly|enemy) units each ([+-]\d+) Might this turn$/i)))return made('multi',{slots:Array.from({length:({two:2,three:3}[m[1].toLowerCase()]||+m[1])},()=>({side:m[2].toLowerCase(),zone:'any'})),kind:'might',n:+m[3]});
+ if((m=s.match(/^deal (\d+) to each of up to (two|three|\d+) units$/i)))return made('multi',{slots:Array.from({length:({two:2,three:3}[m[2].toLowerCase()]||+m[2])},()=>({side:'any',zone:'any'})),kind:'damage',n:+m[1],optional:true});
+ if(/^return a friendly unit and an enemy unit to their owners' hands$/i.test(s))return made('multi',{slots:[{side:'friendly',zone:'any'},{side:'enemy',zone:'any'}],kind:'bounce'});
+ return op43base(s);};
+const toFX43base=toFX41;toFX41=function(rule){let m=rule.steps.find(s=>s.op==='v43:multi');return m?{op:'v41:sequence',count:m.slots.length,side:'any',zone:'any',slots43:m.slots,optional43:!!m.optional,rule41:structuredClone(rule)}:toFX43base(rule);};
+const slots43base=effectSlots;effectSlots=function(c){let f=c.fx?.length===1&&c.fx[0];return f?.slots43?f.slots43.map(t=>({...f,...t,group:0})):slots43base(c);};
+const effectActions43base=effectActions;effectActions=function(g,p,h,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.slots43)return effectActions43base(g,p,h,c);let out=[];function go(ids){if(f.optional43||ids.length===f.slots43.length)out.push({k:'play',id:h.id,targets:ids});if(ids.length===f.slots43.length)return;for(let u of allUnits(g))if(!ids.includes(u.id)&&validEffectTarget(g,p,f.slots43[ids.length],u))go([...ids,u.id]);}go([]);return out;};
+// Only install rules in compatible legacy slots. Multi-target unit triggers still need a separate announcement UI.
+const canInstall43base=canInstall41;canInstall41=function(c,b,r){if(r.rules.some(x=>x.steps.some(s=>s.op==='v43:multi')&&(c.t!=='Spell'||x.steps.length!==1)))return false;return canInstall43base(c,b,r);};
+const exec43base=execute41;execute41=function(g,it,f){let rule=f.rule41;if(!rule?.steps.some(s=>s.op.startsWith('v43:')))return exec43base(g,it,f);if(!check41(g,it.p,it.h,rule))return;if(rule.payment&&!f.paid42)return exec43base(g,it,f);let p=it.p,h=it.h,q=g.p[p],loc=f.sourceLoc41??unit(g,h.id)?.loc??h.loc??-1,ids=it.a?.targets||[],v=unit(g,ids[0]);
+ for(let s of rule.steps){if(!s.op.startsWith('v43:')){exec43base(g,it,{...f,rule41:{...rule,when:null,payment:null,steps:[s]}});continue;}if(s.target&&!validEffectTarget(g,p,f,v))continue;let affected=()=>allUnits(g).filter(u=>(!s.side||s.side==='any'||(s.side==='friendly'?u.owner===p:u.owner!==p))&&(s.where==='any'||s.where==='here'&&u.loc===loc||s.where==='at battlefields'&&u.loc>=0||s.where==='in bases'&&u.loc===-1||s.where==='in combat'&&g.show?.combat&&u.loc===g.show.f));switch(s.op){
+ case'v43:areaKill':for(let u of [...affected()])if(unit(g,u.id))kill(g,u);break;
+ case'v43:allGear':for(let z=0;z<2;z++)for(let gear of [...g.p[z].gear])gearKill18(g,z,gear);break;
+ case'v43:areaDamage':for(let u of affected())deal23(g,u,s.n);break;
+ case'v43:areaStatus':for(let u of affected()){if(s.kind==='ready')u.ready=true;if(s.kind==='exhaust')u.ready=false;if(s.kind==='buff')u.permBuff=true;if(s.kind==='stun')u.stun=true;}break;
+ case'v43:keyword':{let k=s.kind==='assault'?'tempAssault':'tempShield';v[k]=(v[k]||0)+s.n;break;}
+ case'v43:aloneMight':v.buff+=s.n+(at(g,v.loc,p).length===1?s.bonus:0);break;
+ case'v43:bounceChannel':{let z=owner24(g,v.id,v.owner);bounce18(g,v);exChannel18(g,z,s.n);break;}
+ case'v43:doubleTemporary':v.buff+=might(g,v);v.temporary16=true;break;
+ case'v43:readyRootDraw':v.ready=true;v.noMove18=true;draw(g,p,s.n);break;
+ case'v43:chooseResource':choice16(g,p,'resourceChoice43',h,{resource43:{draw:s.draw,channel:s.channel}});break;
+ case'v43:multi':{let seen=new Set();for(let i=0;i<Math.min(ids.length,s.slots.length);i++){let u=unit(g,ids[i]);if(seen.has(ids[i])||!validEffectTarget(g,p,s.slots[i],u))continue;seen.add(ids[i]);if(s.kind==='damage')deal23(g,u,s.n);if(s.kind==='might')u.buff+=s.n;if(s.kind==='bounce')bounce18(g,u);}break;}
+ default:throw Error('Unknown V0.43 instruction: '+s.op);
+ }if(g.winner!==null)break;}log(g,card(h).n+' · V0.43: '+rule.steps.map(s=>s.op).join(' → '));};
+const opts43base=options16;options16=function(g,p){return g.choice16?.kind==='resourceChoice43'?[{k:'draw43'},{k:'channel43'}]:opts43base(g,p);};
+const action43base=action;action=function(g,p,a){let c=g.choice16;if(c?.kind!=='resourceChoice43')return action43base(g,p,a);if(active(g)!==p||!options16(g,p).some(x=>x.k===a?.k))return false;restore21(g,c);if(a.k==='draw43')draw(g,p,c.resource43.draw);else exChannel18(g,p,c.resource43.channel);cleanup21(g);return true;};
+const label43base=label15;label15=function(g,p,a){if(a?.k==='draw43')return 'Draw '+g.choice16.resource43.draw;if(a?.k==='channel43')return 'Channel '+g.choice16.resource43.channel+' rune(s) exhausted';return label43base(g,p,a);};
+const ai43base=ai;ai=function(g,p){if(g.choice16?.kind==='resourceChoice43')return g.p[p].runes.length<6&&g.p[p].runeDeck.length?{k:'channel43'}:{k:'draw43'};return ai43base(g,p);};
+// Explicitly verified primitive spell migrations where the old flags otherwise block a safe replacement.
+const simple43Spells=new Set(['Singularity','Last Stand']);
+const class43base=classify;classify=function(c){let b=class43base(c),r=U41.registry.get(c.id);if(r?.installed&&r.rules.some(x=>x.events.includes('reveal')))delete b.ember16;if(!r?.full||!b.playable||c.t!=='Spell'||!simple43Spells.has(c.n)||b.timing!==r.timing||!r.rules[0]?.steps.some(s=>s.op.startsWith('v43:')))return b;r.installed=true;r.previousMode=b.mode;const out={...b,k:'effects',fx:[toFX41(r.rules[0])],universal41:true,mode:'Universele engine: '+b.mode};delete out.upTo18;delete out.partial18;return out;};
+// The registry includes every printed clause, but registration is not certification.
+function registry43(){let groups=new Map(),cards=[];for(let c of uniqueCards()){let r=U41.registry.get(c.id)||compile41(c),pc=pool[c.id],clauses=text41(c.desc).split('\n').map(s=>s.trim()).filter(Boolean),rows=[];for(let text of clauses){let rule=r.rules.find(x=>x.text===text||x.text.split('\n').includes(text)||c.t==='Spell'&&r.full&&!r.keywords.includes(text)),cont=r.continuous.find(x=>x.text===text),keyword=r.keywords.includes(text),unknown=r.unsupported.includes(text);let status=rule||cont?(r.installed?'compiled-installed':'compiled-not-installed'):keyword?'keyword-recognized':unknown?'unresolved':'review';let ops=rule?rule.steps.map(s=>s.op):cont?[cont.op]:[];for(let op of ops)E43.operations.add(op);let key=text.replace(/\s+/g,' ');let x=groups.get(key)||{text:key,cards:[],operations:[],states:{}};x.cards.push(c.id);x.operations=[...new Set([...x.operations,...ops])];x.states[status]=(x.states[status]||0)+1;groups.set(key,x);rows.push({text,status,operations:ops});}cards.push({id:c.id,name:c.n,type:c.t,oracle:c.oracle,printed:c.desc,legacy:status09(c),installed:!!r.installed,fullParse:r.full,clauses:rows,unrecognized:r.unsupported,implementation:pc?.mode||''});}return {version:E43.version,unique:cards.length,variants:catalog.length,clauses:cards.reduce((n,c)=>n+c.clauses.length,0),distinctClauses:groups.size,operations:[...E43.operations].sort(),cards,groups:[...groups.values()],certifiedAll:false};}
+function downloadRegistry43(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(registry43(),null,2)],{type:'application/json'}));a.download='Riftbound-V043-Effectregister.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+const report43base=report41;report41=function(){let r=report43base();r.version='0.43';return r;};
+const audit43base=auditHTML32;auditHTML32=function(){return '<h3>V0.43 · Effectregister</h3><p>Iedere kaarttekst is geregistreerd. Onbekende regels worden niet gegokt. Gecompileerd is niet hetzelfde als volledig getest.</p>'+btn('Volledig effectregister exporteren','downloadRegistry43()','primary')+audit43base();};
+const lobby43base=realLobby;realLobby=function(){return lobby43base().replaceAll('V0.42','V0.43');};
+const rules43base=renderRules;renderRules=function(){return '<section><h2>V0.43 · Declaratieve effectregels</h2><p>Gedeelde triggers, voorwaarden, targets en meerdere doelen. Exporteer het register van alle kaartteksten.</p>'+btn('Effectregister exporteren','downloadRegistry43()')+'</section>'+rules43base();};
+const render43base=render;render=function(){render43base();const top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.43';};
 
 render();
 boot();
