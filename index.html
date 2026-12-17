@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.43 · Effect Registry</title><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.44 · Shared Effects</title><style>
 :root{color-scheme:dark;--bg:#0b1019;--panel:#0f1d33;--line:#315274;--gold:#8fd3ff;--muted:#b2c6dd;--blue:#8dc9ff;--red:#ffa5a1}*{box-sizing:border-box}
 html,body{min-height:100dvh;overflow-x:hidden} body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (orientation:landscape){ main{padding:10px 10px calc(10px + env(safe-area-inset-bottom)); max-width:1400px} header{gap:8px} section,.panel{padding:12px} .layout{grid-template-columns:minmax(0,1fr) 250px;gap:10px} .hand{min-height:118px} }
@@ -3610,6 +3610,73 @@ const audit43base=auditHTML32;auditHTML32=function(){return '<h3>V0.43 · Effect
 const lobby43base=realLobby;realLobby=function(){return lobby43base().replaceAll('V0.42','V0.43');};
 const rules43base=renderRules;renderRules=function(){return '<section><h2>V0.43 · Declaratieve effectregels</h2><p>Gedeelde triggers, voorwaarden, targets en meerdere doelen. Exporteer het register van alle kaartteksten.</p>'+btn('Effectregister exporteren','downloadRegistry43()')+'</section>'+rules43base();};
 const render43base=render;render=function(){render43base();const top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.43';};
+
+
+/* V0.44 — shared multi-target triggers, typed trash recovery and new effect primitives. */
+const text44base=text41;
+text41=function(t){return text44base(t).replace(/\s*\((?:Each one that doesn't have a buff gets a \+1 Might buff\.|Give each a \+1 Might buff if it doesn't have one\.|To buff a unit, give it a \+1 Might buff if it doesn't already have one\.)\)/gi,'').replace(/[−–]/g,'-');};
+const spec44base=targetSpec41;
+targetSpec41=function(s){let t=String(s).trim().replace(/\s+anywhere$/i,'').replace(/\s+in a base$/i,' at a base');let r=spec44base(t);if(r?.here14)r={...r,zone:'any'};return r;};
+const op44base=op41;
+op41=function(s){s=s.trim().replace(/\.$/,'');let m,t;const made=(op,x={})=>({op:'v44:'+op,...x});
+ if((m=s.match(/^(you may )?return (?:a|an) (unit|spell|gear|card) from your trash to your hand$/i)))return made('recover',{type:m[2].toLowerCase(),optional:!!m[1]});
+ if((m=s.match(/^give (?:all )?(friendly|enemy) units ([+-]\d+) Might this turn$/i)))return made('teamMight',{side:m[1].toLowerCase(),n:+m[2]});
+ if((m=s.match(/^choose (.+?)\. We deal damage equal to our Mights to each other$/i))&&(t=targetSpec41(m[1])))return made('sourceDuel',{target:t});
+ if((m=s.match(/^give (.+?) \[Temporary\]$/i))&&(t=targetSpec41(m[1])))return made('temporary',{target:t});
+ if((m=s.match(/^buff up to (two|three|four|[234]) (other )?friendly units$/i)))return made('multi',{slots:Array.from({length:({two:2,three:3,four:4}[m[1].toLowerCase()]||+m[1])},()=>({side:'friendly',zone:'any',other14:!!m[2]})),optional:true,kind:'buff'});
+ if(/^return another friendly unit and an enemy unit to their owners' hands$/i.test(s))return made('multi',{slots:[{side:'friendly',zone:'any',other14:true},{side:'enemy',zone:'any'}],kind:'bounce'});
+ if((m=s.match(/^give (.+?) ([+-]\d+) Might this turn\. (?:If it (?:doesn't have|has no) (?:a )?buff, )?Buff it$/i))&&(t=targetSpec41(m[1])))return made('mightBuff',{target:t,n:+m[2]});
+ if(/^kill me$/i.test(s))return made('selfKill');
+ return op44base(s);
+};
+const toFX44base=toFX41;
+toFX41=function(rule){let m=rule.steps.find(s=>s.op==='v44:multi');return m?{op:'v41:sequence',count:m.slots.length,side:'any',zone:'any',slots43:m.slots,optional43:!!m.optional,multi44:true,rule41:structuredClone(rule)}:toFX44base(rule);};
+const install44base=canInstall41;
+canInstall41=function(c,b,r){if(r.rules.some(x=>x.steps.some(s=>s.op==='v44:multi')&&(x.steps.length!==1||x.payment)))return false;return install44base(c,b,r);};
+const class44base=classify;
+// Preserve custom handlers unless the exact card text can be executed in full by the shared engine.
+const migration44=new Set(['Kinkou Monk','Beast Below','Fae Dragon','Carnivorous Snapvine','Cemetery Attendant','Annie, Stubborn','Aspiring Engineer','Morbid Return','Grand Strategem','Decisive Strike']);
+classify=function(c){let b=class44base(c),r=U41.registry.get(c.id);if(!migration44.has(c.n)||!r?.full||!b.playable||r.installed||!r.rules.some(x=>x.steps.some(s=>s.op.startsWith('v44:'))))return b;
+ if(c.t==='Spell'){if(b.timing!==r.timing||r.rules.length!==1)return b;let out={...b,k:'effects',fx:[toFX41(r.rules[0])],universal41:true,mode:'V0.44 · universeel effect (testkandidaat)'};for(let k of ['spell20','custom22','custom23','custom24','partial18','partial20','upTo18','gearTarget18','fieldTarget18'])delete out[k];r.installed=true;return out;}
+ if(c.t!=='Unit'||oldHooks41.some(k=>b[k]))return b;let map={...b.unit28},map29={...b.unit29};if(map.passive||map.aura||map29.passive||map29.aura)return b;const events=new Set(r.rules.flatMap(x=>x.events));if([...Object.keys(map),...Object.keys(map29)].some(k=>(Array.isArray(map[k])||Array.isArray(map29[k]))&&!events.has(k)))return b;
+ for(let k of events){map[k]=r.rules.filter(x=>x.events.includes(k)).map(toFX41);delete map29[k];}r.installed=true;return {...b,unit28:map,unit29:map29,universal41:true,continuous41:r.continuous,mode:'V0.44 · universeel effect (testkandidaat)'};};
+function multiSpec44(f,h,s){return {...s,...(s.other14?{exclude14:h.id}:{}),...(s.here14?{location14:f.sourceLoc41??h.loc??-1}:{})};}
+const ea44base=effectActions;
+effectActions=function(g,p,h,c){let f=c.fx?.length===1&&c.fx[0];if(!f?.slots43)return ea44base(g,p,h,c);let out=[];function go(ids){if(f.optional43||ids.length===f.slots43.length)out.push({k:'play',id:h.id,targets:ids});if(ids.length===f.slots43.length)return;for(let u of allUnits(g))if(!ids.includes(u.id)&&validEffectTarget(g,p,multiSpec44(f,h,f.slots43[ids.length]),u))go([...ids,u.id]);}go([]);return out;};
+const exec44base=execute41;
+execute41=function(g,it,f){let rule=f.rule41;if(!rule?.steps.some(s=>s.op.startsWith('v44:')))return exec44base(g,it,f);if(!check41(g,it.p,it.h,rule))return;if(rule.payment&&!f.paid42)return exec44base(g,it,f);
+ let p=it.p,h=it.h,q=g.p[p],ids=it.a?.targets||[];
+ for(let s of rule.steps){if(!s.op.startsWith('v44:')){exec44base(g,it,{...f,rule41:{...rule,when:null,payment:null,steps:[s]}});continue;}let u=unit(g,h.id),v=unit(g,ids[0]);if(s.target&&!validEffectTarget(g,p,f,v))continue;
+ switch(s.op){
+ case'v44:recover':{let types=s.type==='card'?'unit|spell|gear':s.type;if(q.trash.some(x=>types.split('|').includes(card(x).t)))choose18(g,p,h,'unit28:trash',{type28:types,optional28:s.optional});break;}
+ case'v44:teamMight':for(let x of g.p[s.side==='friendly'?p:1-p].units)x.buff+=s.n;break;
+ case'v44:sourceDuel':if(u&&v){let a=might(g,u),b=might(g,v);deal23(g,v,a);deal23(g,u,b);}break;
+ case'v44:temporary':v.temporary16=true;break;
+ case'v44:mightBuff':v.buff+=s.n;v.permBuff=true;break;
+ case'v44:selfKill':if(u)kill(g,u);break;
+ case'v44:multi':{let seen=new Set();for(let i=0;i<Math.min(ids.length,s.slots.length);i++){let v=unit(g,ids[i]);if(seen.has(ids[i])||!validEffectTarget(g,p,multiSpec44(f,h,s.slots[i]),v))continue;seen.add(ids[i]);if(s.kind==='buff')v.permBuff=true;else if(s.kind==='bounce')bounce18(g,v);}break;}
+ default:throw Error('Unknown V0.44 operation '+s.op);
+ }if(g.winner!==null)break;}log(g,card(h).n+' · '+rule.steps.map(s=>s.op.replace('v44:','')).join(' → '));};
+ // Announce all targets before the ability enters the chain; pay Deflect once at confirmation.
+const queue44base=queueAbility;
+function multiChoices44(g,t){return effectActions(g,t.p,t.h,{fx:t.fx}).filter(a=>t.ids.every((id,i)=>a.targets[i]===id)&&payment09(g,t.p,0,'Colorless',0,a));}
+function finishMulti44(g,t){let a={targets:[...t.ids]},plan=payment09(g,t.p,0,'Colorless',0,a);if(!plan)return false;g.phase=t.phase;g.focus=t.focus;g.triggerPick=null;pay(g,t.p,plan);queueCombat08(g,t.p,t.h,a,t.fx);flush14(g);return true;}
+queueAbility=function(g,p,h,a,fx){let f=fx.length===1&&fx[0];if(!f?.multi44||a.targets?.length)return queue44base(g,p,h,a,fx);
+ let t={p,h:{...h},fx,phase:g.phase,focus:g.focus,ids:[],multi44:true},choices=multiChoices44(g,t);if(!choices.length){log(g,card(h).n+' · geen geldige targets');return;}
+ if(p===1){let sorted=choices.sort((a,b)=>b.targets.length-a.targets.length||a.targets.reduce((n,i)=>n+(unit(g,i)?.owner===p?1:-1)*might(g,unit(g,i)),0)-b.targets.reduce((n,i)=>n+(unit(g,i)?.owner===p?1:-1)*might(g,unit(g,i)),0));t.ids=sorted[0].targets;return finishMulti44(g,t);}
+ if(choices.every(x=>!x.targets.length)){t.ids=[];return finishMulti44(g,t);}
+ g.triggerPick=t;g.phase='triggerpick';g.focus=p;g.passes=0;log(g,card(h).n+' · kies meerdere doelen');};
+const legal44base=legal;
+legal=function(g,p){let t=g.triggerPick;if(g.phase!=='triggerpick'||!t?.multi44)return legal44base(g,p);if(p!==t.p||g.winner!==null)return [];let choices=multiChoices44(g,t),out=[...new Set(choices.map(a=>a.targets[t.ids.length]).filter(x=>x!=null))].map(id=>({k:'picktrigger',id}));if(choices.some(a=>a.targets.length===t.ids.length))out.push({k:'finish44'});return out;};
+const action44base=action;
+action=function(g,p,a){let t=g.triggerPick;if(g.phase!=='triggerpick'||!t?.multi44)return action44base(g,p,a);if(!legal(g,p).some(x=>JSON.stringify(x)===JSON.stringify(a)))return false;if(a.k==='finish44')return finishMulti44(g,t);t.ids.push(a.id);if(t.ids.length===t.fx[0].slots43.length||legal(g,p).every(x=>x.k==='finish44'))return finishMulti44(g,t);return true;};
+const ai44base=ai;ai=function(g,p){if(g.phase==='triggerpick'&&g.triggerPick?.multi44)return legal(g,p).find(a=>a.k==='picktrigger')||legal(g,p)[0]||null;return ai44base(g,p);};
+const report44base=report41;report41=function(){return {...report44base(),version:'0.44'};};
+E43.version='0.44';
+const audit44base=auditHTML32;auditHTML32=function(){return '<h3>V0.44 · Gedeelde effecten</h3><p>Meervoudige ability-targets, typed trash recovery en wederzijdse schade. Niet elk kaart-effect is individueel gecertificeerd.</p>'+audit44base().replaceAll('V0.43','V0.44');};
+const rules44base=renderRules;renderRules=function(){return rules44base().replaceAll('V0.43','V0.44');};
+const lobby44base=realLobby;realLobby=function(){return lobby44base().replaceAll('V0.43','V0.44');};
+const render44base=render;render=function(){render44base();const top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.44';if(game?.phase==='triggerpick'&&game.triggerPick?.multi44){let t=game.triggerPick,box=document.querySelector('.damage-box');if(box){let note=box.querySelector('p');if(note)note.textContent='Gekozen: '+t.ids.length+' / '+t.fx[0].slots43.length+' · '+t.ids.map(i=>card(unit(game,i)).n).join(', ');if(legal(game,0).some(a=>a.k==='finish44'))box.insertAdjacentHTML('beforeend',btn('Bevestig '+t.ids.length+' doel(en)',"human({k:'finish44'})",'primary'));}}};
 
 render();
 boot();
