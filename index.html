@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.54 · Effect QA</title><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena V0.55 · Effectcontrole</title><style>
 :root{color-scheme:dark;--bg:#0b1019;--panel:#0f1d33;--line:#315274;--gold:#8fd3ff;--muted:#b2c6dd;--blue:#8dc9ff;--red:#ffa5a1}*{box-sizing:border-box}
 html,body{min-height:100dvh;overflow-x:hidden} body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (orientation:landscape){ main{padding:10px 10px calc(10px + env(safe-area-inset-bottom)); max-width:1400px} header{gap:8px} section,.panel{padding:12px} .layout{grid-template-columns:minmax(0,1fr) 250px;gap:10px} .hand{min-height:118px} }
@@ -4119,13 +4119,13 @@ const cards53=new Set(['Captain Farron','Wizened Elder','Bilgewater Bully','Dete
 const entry53=new Map([['Kadregrin the Infernal','mightyDraw'],['Suave Negotiator','bothDraw'],['Riptide Rex','damage'],['Sandshifter','kill'],['Field Musicians','might'],['Evershade Stalker','discard']]);
 const isBirdDeath53=n=>n==='Carrion Dredger'||n==='Hunting Dog';
 const cls53base=classify;classify=function(c){let b=cls53base(c);if(c.t!=='Unit'||!cards53.has(c.n)||!b.playable)return b;let k={...b,mode:'Gedeeltelijk: V0.53 · '+c.n+' · gerichte effectroute',unit28:{...b.unit28}};
+ if(c.n==='Captain Farron')k.auraAssault14=1;
+ if(c.n==='Wizened Elder')k.buffMight14=1;
  if(entry53.has(c.n)){k.unit28.play=[{op:'v53:'+entry53.get(c.n),count:0}];delete k.onPlay;}
  if(isBirdDeath53(c.n)){k.unit28.death=[ufx28('token',{name:'Bird',n:1,base:true})];delete k.deathFx;delete k.death09;delete k.death11;delete k.deathToken11;}
  if(c.n==='Determined Sentry')k.noBase14=true;
  return k;
 };
-function extraMight53(g,u){let n=0;if(is51(u,'Wizened Elder')&&u.permBuff)n++;if(g.show?.combat&&g.show.f===u.loc&&g.show.attacker===u.owner)n+=at(g,u.loc,u.owner).filter(v=>v.id!==u.id&&is51(v,'Captain Farron')).length;return n;}
-const might53base=might;might=function(g,u){return Math.max(0,might53base(g,u)+extraMight53(g,u));};
 const gank53base=canGank10;canGank10=function(g,u){return gank53base(g,u)||!!(u?.permBuff&&is51(u,'Bilgewater Bully'));};
 function noBase53(g,a){return a?.k==='move'&&a.dest===-1&&a.ids?.some(i=>is51(unit(g,i),'Determined Sentry'));}
 const move53base=moveOK;moveOK=function(g,p,a){return !noBase53(g,{...a,k:'move'})&&move53base(g,p,a);};
@@ -4182,13 +4182,86 @@ function probe54(c,ds){let row={id:c.id,name:c.n,type:c.t,status:'blocked',steps
 let qa54=null;
 function runQA54(){if(game&&game.winner===null){drawHub30('Sluit eerst het actieve duel af.');return;}let ds=allDecks();if(!ds.length){drawHub30('Geen geldig testdeck.');return;}qa54={cards:uniqueCards(),ds,rows:[],running:true};hubTab30='qa';drawHub30();setTimeout(()=>tickQA54(qa54),0);}
 function tickQA54(s){if(s!==qa54||!s.running)return;if(game&&game.winner===null){s.running=false;return;}for(let i=0;i<8&&s.rows.length<s.cards.length;i++)s.rows.push(probe54(s.cards[s.rows.length],s.ds));if(s.rows.length>=s.cards.length)s.running=false;if($('.hub30')&&hubTab30==='qa')drawHub30();if(s.running)setTimeout(()=>tickQA54(s),0);}
-function exportQA54(){if(!qa54)return;let r=qa54.rows,blob=new Blob([JSON.stringify({version:'0.54',scope:'single scenario smoke test; not rules certification',total:qa54.cards.length,rows:r},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Riftbound-card-smoke-QA.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function exportQA54(){if(!qa54)return;let r=qa54.rows,blob=new Blob([JSON.stringify({version:'0.55',scope:'single scenario smoke test; not rules certification',total:qa54.cards.length,rows:r},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Riftbound-card-smoke-QA.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 const audit54base=auditHTML32;auditHTML32=function(){let s=qa54,r=s?.rows||[],count=k=>r.filter(x=>x.status===k).length;return '<h3>V0.54 · Kaart voor kaart testen</h3><p>Geïsoleerde rooktest per unieke kaart; voert een speelactie, legend-activatie of battlefield-hold uit en controleert vastlopers. Geen bewijs van 100% effectcorrectheid. Geblokkeerd betekent dat extra testscenario’s nodig zijn.</p>'+ (s?.running?btn('Stop kaarttest','qa54.running=false;drawHub30()','danger'):btn('Test alle unieke kaarten','runQA54()','primary'))+(s?'<progress max="'+s.cards.length+'" value="'+r.length+'"></progress><p>'+r.length+'/'+s.cards.length+' · '+count('pass')+' zonder runtimefout · '+count('error')+' fouten · '+count('blocked')+' geblokkeerd · '+count('not-applicable')+' n.v.t.</p>'+btn('Exporteer kaarttest','exportQA54()')+'<details><summary>Runtimefouten</summary>'+r.filter(x=>x.status==='error').map(x=>'<p class="error">'+esc(x.name)+' · '+esc(x.error)+'</p>').join('')+'</details><details><summary>Geblokkeerde scenario’s</summary>'+r.filter(x=>x.status==='blocked').map(x=>'<p>'+esc(x.name)+' · '+esc(x.note)+'</p>').join('')+'</details>':'')+audit54base();};
-const render54base=render;render=function(){render54base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.54';};
-const reg54base=registry43;registry43=function(){return {...reg54base(),version:'0.54',smokeQA:true}};
-const rep54base=report41;report41=function(){return {...rep54base(),version:'0.54',smokeQA:true}};E43.version='0.54';
+const render54base=render;render=function(){render54base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.55';};
+const reg54base=registry43;registry43=function(){return {...reg54base(),version:'0.55',smokeQA:true}};
+const rep54base=report41;report41=function(){return {...rep54base(),version:'0.55',smokeQA:true}};E43.version='0.55';
 const rules54base=renderRules;renderRules=function(){return '<section><h2>V0.54 · Automatische effectcontrole</h2><p>Kaart-rooktests in Spelmodi / QA. CPU-duels gebruiken reproduceerbare shuffle-seeds. Multi-effect-spells crashen niet meer in de V0.53-dispatcher. Rooktests zijn geen regelcertificering.</p></section>'+rules54base()};
 const lobby54base=realLobby;realLobby=function(){return lobby54base().replaceAll('V0.53','V0.54')};
+
+// V0.55 — isolated outcome checks using live engine actions
+let checks55=null;
+function outcomes55(){
+ const ds=allDecks(),cards=uniqueCards(),rows=[],oldUid=uid,oldRng=rngInt;
+ if(!ds.length||game?.winner===null)throw Error('Sluit het duel en kies een geldig testdeck.');
+ function test(name,label,check){
+  let seed=55055;
+  rngInt=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return n>0?(seed>>>0)%n:0};
+  try{
+   const c=cards.find(x=>x.n===name);
+   if(!c)throw Error('Kaart ontbreekt');
+   const g=fixture54(c,ds),q=g.p[0],u=q.units[1],v=q.units[0];
+   u.c=c.id;
+   const eq=(actual,expected)=>{if(actual!==expected)throw Error('Verwacht '+expected+', kreeg '+actual)};
+   const play=()=>{
+    q.units=q.units.filter(x=>x!==u);
+    const h={id:id(),c:c.id};q.hand=[h,...q.deck.splice(0,3)];
+    const a=legal(g,0).find(a=>a.k==='play'&&a.id===h.id&&a.loc===-1&&!a.acc);
+    if(!a||!action(g,0,a))throw Error('Speelactie mislukt');
+    settle54(g);
+   };
+   check({g,q,u,v,c,eq,play});invariant32(g);
+   rows.push({name,label,ok:true});
+  }catch(e){rows.push({name,label,ok:false,error:String(e.message||e)})}
+  finally{uid=oldUid;rngInt=oldRng}
+ }
+ test('Captain Farron','Alleen andere aanvallers hier krijgen +1',({g,u,v,eq})=>{
+  v.loc=0;let m=might(g,v),own=might(g,u);
+  g.show={combat:true,attacker:0,f:0};eq(might(g,v),m+1);eq(might(g,u),own);
+  g.show.attacker=1;eq(might(g,v),m);g.show.attacker=0;u.loc=-1;eq(might(g,v),m);
+ });
+ test('Wizened Elder','4 → 6 → 4 Might met en zonder buff',({g,u,eq})=>{
+  eq(might(g,u),4);u.permBuff=true;eq(might(g,u),6);u.permBuff=false;eq(might(g,u),4);
+ });
+ test('Bilgewater Bully','Ganking alleen met buff',({g,u,eq})=>{
+  for(let b of [false,true,false]){u.permBuff=b;eq(!!canGank10(g,u),b)}
+ });
+ for(let n of ['Inferna','Rengar, Pouncing'])test(n,'Assault 2 alleen tijdens aanval',({g,u,eq})=>{
+  let m=might(g,u);g.show={combat:true,attacker:0,f:0};eq(might(g,u),m+2);g.show.attacker=1;eq(might(g,u),m);
+ });
+ for(let n of ['Carrion Dredger','Hunting Dog'])test(n,'Na dood precies één Bird met Deflect in base',({g,q,u,eq})=>{
+  kill(g,u);flush14(g);flush16(g);settle54(g);
+  let birds=q.units.filter(x=>card(x).n==='Bird');eq(birds.length,1);eq(birds[0].loc,-1);eq(deflectValue10(g,birds[0]),1);eq(might(g,birds[0]),1);
+ });
+ for(let count of [0,1])test('Vanguard Captain',count?'Legion geeft twee Recruits':'Eerste kaart geeft geen Recruits',({q,eq,play})=>{
+  q.played=count;play();let recruits=q.units.filter(x=>card(x).n==='Recruit');eq(recruits.length,count*2);for(let r of recruits)eq(r.loc,-1);
+ });
+ test('Noxus Hopeful','Legion verlaagt de kosten met 2 Energy',({g,q,c,eq})=>{
+  q.played=0;let e=cost(g,0,pool[c.id],false)[0];q.played=1;eq(cost(g,0,pool[c.id],false)[0],e-2);
+ });
+ test('Suave Negotiator','Beide spelers trekken één kaart',({g,q,play,eq})=>{
+  let other=g.p[1].hand.length;play();eq(q.hand.length,4);eq(g.p[1].hand.length,other+1);
+ });
+ test('Riptide Rex','Schakelt de vijand op het veld uit en spaart de base',({g,play,eq})=>{
+  let [base,field]=g.p[1].units;play();eq(!!unit(g,field.id),false);eq(!!unit(g,base.id),true);eq(base.damage,0);
+ });
+ test('Sandshifter','3 Might is een geldig doelwit, 4 niet',({g,eq,play})=>{
+  let [a,b]=g.p[1].units;a.buff+=3-might(g,a);b.buff+=4-might(g,b);play();eq(!!unit(g,a.id),false);eq(!!unit(g,b.id),true);
+ });
+ return rows;
+}
+function run55(){
+ try{checks55=outcomes55();drawHub30()}catch(e){drawHub30(e.message)}
+}
+const audit55base=auditHTML32;
+auditHTML32=function(){
+ const r=checks55;
+ return '<h3>V0.55 · Effecten testen</h3><p>Controleer Might, Legion, Deathknell, doelwitten en getrokken kaarten in vaste spelsituaties.</p>'+
+ btn('Test kaartuitkomsten','run55()','primary')+(r?'<details open><summary>'+r.filter(x=>x.ok).length+' van '+r.length+' scenario’s geslaagd</summary>'+
+ r.map(x=>'<p class="'+(x.ok?'':'error')+'">'+(x.ok?'✓ ':'✗ ')+esc(x.name)+' · '+esc(x.label)+(x.ok?'':' · '+esc(x.error))+'</p>').join('')+'</details>':'')+audit55base();
+};
+const lobby55base=realLobby;realLobby=function(){return lobby55base().replaceAll('V0.54','V0.55')};
 
 render();
 boot();
