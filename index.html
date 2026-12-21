@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena · Marø | V0.62.2</title><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena · Marø | V0.62.3</title><style>
 :root{color-scheme:dark;--bg:#0b1019;--panel:#0f1d33;--line:#315274;--gold:#8fd3ff;--muted:#b2c6dd;--blue:#8dc9ff;--red:#ffa5a1}*{box-sizing:border-box}
 html,body{min-height:100dvh;overflow-x:hidden} body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (orientation:landscape){ main{padding:10px 10px calc(10px + env(safe-area-inset-bottom)); max-width:1400px} header{gap:8px} section,.panel{padding:12px} .layout{grid-template-columns:minmax(0,1fr) 250px;gap:10px} .hand{min-height:118px} }
@@ -849,6 +849,97 @@ html.in-duel body #root .battleboard.table31.tavern43 .unitrow .gamecard.exhaust
 html.in-duel body #root .battleboard.table31.tavern43 .runeStrip31{padding:0 3px}
 html.in-duel body #root .battleboard.table31.tavern43 .playerbar.you{padding-block:1px}
 html.in-duel body #root .battleboard.table31.tavern43 .runeSlot31{--size:min(71cqh,calc((100cqw + clamp(4px,.5vw,10px))/var(--nD) - clamp(4px,.5vw,10px)))}
+}
+@media(min-width:960px) and (min-height:570px) and (orientation:landscape){
+html.in-duel body #root .battleboard.table31.tavern43{--L:clamp(162px,12.2vw,330px);--R:clamp(151px,10.4vw,300px);--heroD:clamp(86px,7vw,185px);--pane:#110d1a42;grid-template-columns:var(--L) minmax(0,1fr) var(--R)!important;grid-template-rows:8fr 10fr 14fr 30fr 14fr 10fr 14fr!important;gap:4px;padding:4px 7px 4px 0;background:linear-gradient(90deg,#18181bf7 0 var(--L),transparent var(--L)),radial-gradient(ellipse at 53% 47%,#fee8ff23 0 42%,#c7cfee0a 42.2% 63%,#04041033 63.2%),linear-gradient(180deg,#342338ef,#815f80ea 47%,#3f586fe8 56%,#1b2b3ff4),var(--art60) center/cover!important}
+html.in-duel body #root .battleboard.table31.tavern43 .arena-top{grid-area:1/1/2/2!important;align-self:stretch;height:auto;padding:0 10px!important;background:#18181b!important;border-bottom:1px solid #ffffff17}
+html.in-duel body #root .battleboard.table31.tavern43 .arena-top .round{font-size:0!important;gap:0}
+html.in-duel body #root .battleboard.table31.tavern43 .arena-top .sound13{width:30px;height:30px}
+html.in-duel body #root .battleboard.table31.tavern43 .cpuhand{grid-area:1/2/2/4!important;height:100%;width:68%;transform:translateY(-13%);overflow:visible}
+html.in-duel body #root .battleboard.table31.tavern43 .cpuhand .backcard{height:110%;width:auto;aspect-ratio:.716;background:linear-gradient(35deg,#052e41,#07506a);border:2px solid #917f52;margin:0 -.48vh;box-shadow:0 1px 5px #000a}
+html.in-duel body #root .battleboard.table31.tavern43 .cpuhand .backcard:nth-child(odd){transform:rotate(5deg)}
+html.in-duel body #root .battleboard.table31.tavern43 .boardfields,html.in-duel body #root .battleboard.table31.tavern43 .boardbase{grid-column:2!important}
+html.in-duel body #root .battleboard.table31.tavern43 .boardbase,html.in-duel body #root .battleboard.table31.tavern43 .bfield{background:var(--pane)!important;border:1px solid #ffffff16!important;border-radius:6px;box-shadow:none}
+html.in-duel body #root .battleboard.table31.tavern43 .bfield.theirs,html.in-duel body #root .battleboard.table31.tavern43 .bfield.mine{border:1px solid #ffffff26!important}
+html.in-duel body #root .battleboard.table31.tavern43 .bfield.fight{border-color:#ffdc91!important}
+html.in-duel body #root .battleboard.table31.tavern43 .bfield{grid-template-columns:26% minmax(0,1fr)!important}
+html.in-duel body #root .battleboard.table31.tavern43 .bfield .fieldbanner{background:none!important;border:0;gap:5px!important;padding:5px!important}
+html.in-duel body #root .battleboard.table31.tavern43 .bfield .fieldbanner .fieldread20{max-width:100%;box-shadow:0 3px 8px #0009;border:2px solid #17141e}
+html.in-duel body #root .battleboard.table31.tavern43 .bfield.mine .fieldread20{border-color:#77d6fc}
+html.in-duel body #root .battleboard.table31.tavern43 .bfield.theirs .fieldread20{border-color:#fcaaac}
+html.in-duel body #root .battleboard.table31.tavern43 .bfield .fieldbanner .fieldname{font:500 clamp(10px,.69vw,16px)/1.2 system-ui!important;color:#f6f7fa!important;text-shadow:0 1px 4px black}
+html.in-duel body #root .battleboard.table31.tavern43 .bfield .fieldbanner>span{font-size:clamp(9px,.66vw,15px)!important}
+html.in-duel body #root .battleboard.table31.tavern43 .bfield .unitrow:first-child,html.in-duel body #root .battleboard.table31.tavern43 .bfield .unitrow:last-child{background:none;border:0}
+html.in-duel body #root .battleboard.table31.tavern43 .boardfields:has(.bfield:nth-child(3)) .bfield{grid-template-columns:34% minmax(0,1fr)!important}
+html.in-duel body #root .battleboard.table31.tavern43 .handtray{grid-column:2/-1!important;margin:0 8%;align-items:end;gap:0;overflow-y:hidden}
+html.in-duel body #root .battleboard.table31.tavern43 .handtray .gamecard{height:110%!important;max-height:none!important;margin:0 -.26vh!important}
+html.in-duel body #root .battleboard.table31.tavern43 .handtray .gamecard:not(.picked){transform:translateY(15%) rotate(calc(var(--fan43,0deg)*.82))!important}
+html.in-duel body #root .battleboard.table31.tavern43 .handtray .gamecard:hover,html.in-duel body #root .battleboard.table31.tavern43 .handtray .gamecard.picked{height:98%!important;transform:none!important;z-index:4}
+html.in-duel body #root .battleboard.table31.tavern43 .playerbar:is(.you,.cpu),html.in-duel body #root .battleboard.table31.tavern43 .hero43:is(.you,.cpu){grid-column:2/-1!important;background:var(--pane);border:0;border-radius:6px}
+html.in-duel body #root .battleboard.table31.tavern43 .hero43 .playername,html.in-duel body #root .battleboard.table31.tavern43 .zonelabel{display:none!important}
+html.in-duel body #root .battleboard.table31.tavern43 .hero43 .scoreorb{background:none;border:none;box-shadow:none;font:bold clamp(23px,2.1vw,48px) system-ui;width:46%;min-width:0;color:white}
+html.in-duel body #root .battleboard.table31.tavern43 .hero43 .scoreorb small{font-size:11px}
+html.in-duel body #root .battleboard.table31.tavern43 .hero43 .scoreorb:after{content:'PUNTEN';display:block;font:600 clamp(7px,.48vw,12px) system-ui;letter-spacing:1px;color:#e3dee7}
+html.in-duel body #root .battleboard.table31.tavern43 .playerbar .runeHeader31 span:after{content:none}
+html.in-duel body #root .battleboard.table31.tavern43 .playerbar .runeHeader31 span{color:white}
+html.in-duel body #root .battleboard.table31.tavern43 .runeSlot31{--size:min(69cqh,calc((100cqw - 6px)/var(--nD) - 6px));transition:width .2s}
+html.in-duel body #root .battleboard.table31.tavern43 .runeStrip31{gap:4px!important}
+html.in-duel body #root .battleboard.table31.tavern43 .runeSlot31:has(.turned31){flex-basis:calc(var(--size)*1.36)!important;grid-template-columns:var(--size)}
+html.in-duel body #root .battleboard.table31.tavern43 .runeStrip31:has(.turned31) .runeSlot31{--size:min(69cqh,calc((100cqw - 8px)/var(--wideD) - 5px))}
+html.in-duel body #root .battleboard.table31.tavern43 .runeFace31.turned31{transform:rotate(-90deg) scale(.96);filter:brightness(.85)}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction{grid-column:3!important;grid-row:3/6!important;background:var(--pane)!important;border:none;padding:5px;gap:5px;scrollbar-width:thin}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .chainD{min-height:54px}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .chainD header{color:#f3eef5;font-size:10px}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .chainD .emptyD{font-size:0}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .chainD .emptyD:after{content:'CHAIN';font:600 10px system-ui;letter-spacing:2px}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .reactcontext17{font-size:11px}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .reactcontext17>div:last-child{font-size:11px!important}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .actionbuttons .primary{background:#e5e9f1;color:#151c27;font:600 clamp(12px,.78vw,18px) system-ui;min-height:35px;border:none;box-shadow:none}
+html.in-duel body #root .battleboard.table31.tavern43 .boardtools.hud44{grid-column:1!important;grid-row:7!important;display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;align-self:end;height:90%;max-height:88px;padding:4px!important;background:none!important;border:0}
+html.in-duel body #root .battleboard.table31.tavern43 .boardtools.hud44 button{width:100%;height:100%;font-size:12px!important;background:#27272c;border:1px solid #fff1;color:#f3f5ff}
+html.in-duel body #root .battleboard.table31.tavern43 .journalL{grid-area:2/1/7/2;min-height:0;display:flex;flex-direction:column;gap:6px;padding:6px 9px;color:#dedee8;font:clamp(11px,.71vw,16px)/1.48 system-ui}
+html.in-duel body #root .battleboard.table31.tavern43 .journalL h5{font:600 .9em system-ui;color:#b1acba;text-transform:uppercase;letter-spacing:1.2px;margin:6px 0;display:flex;justify-content:space-between}
+html.in-duel body #root .battleboard.table31.tavern43 .journalL .seatL{background:#ffffff07;border:1px solid transparent;border-radius:7px;display:flex;justify-content:space-between;align-items:center;padding:8px;gap:6px}
+html.in-duel body #root .battleboard.table31.tavern43 .journalL .seatL.activeL{background:#ffffff18;border-color:#ffffff20}
+html.in-duel body #root .battleboard.table31.tavern43 .journalL .seatL strong{font-size:1.25em}
+html.in-duel body #root .battleboard.table31.tavern43 .journalL .feedL{overflow:auto;scrollbar-width:thin;min-height:0;padding:2px}
+html.in-duel body #root .battleboard.table31.tavern43 .feedL div{margin-bottom:11px;overflow-wrap:anywhere}
+html.in-duel body #root .battleboard.table31.tavern43 .feedL b{color:#4ddac3}
+html.in-duel body #root .battleboard.table31.tavern43 .feedL .foeL b{color:#ffb44c}
+html.in-duel body #root .battleboard.table31.tavern43 .feedL span{color:#aaaab6}
+html.in-duel body #root .battleboard.table31.tavern43 .baseL{display:flex;height:100%;align-items:center;justify-content:space-evenly;gap:4px;flex:0 0 17%;border-right:1px solid #fff2}
+html.in-duel body #root .battleboard.table31.tavern43 .baseL .gamecard{height:96%!important;aspect-ratio:.716;width:auto!important;flex:0 1 auto!important;max-width:48%!important;min-width:0;margin:0!important;cursor:pointer}
+html.in-duel body #root .battleboard.table31.tavern43 .baseL .gamecard img.art{object-fit:contain!important}
+html.in-duel body #root .battleboard.table31.tavern43 .baseL .emptyL{width:39%;height:92%;border:1px dashed #fff3;display:grid;place-items:center;color:#fff7;border-radius:5px}
+html.in-duel body #root .battleboard.table31.tavern43 .boardbase .unitrow{flex:1;min-width:0}
+html.in-duel body #root .battleboard.table31.tavern43 .unitrow .gamecard.exhausted{flex-basis:96cqh!important;width:96cqh!important;height:69cqh!important;filter:none;background:#15131c;overflow:hidden}
+html.in-duel body #root .battleboard.table31.tavern43 .unitrow .gamecard.exhausted .art{position:absolute!important;width:69cqh!important;height:96cqh!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%) rotate(-90deg)!important;object-fit:contain!important}
+html.in-duel body #root .battleboard.table31.tavern43 .pileL{z-index:3;align-self:center;justify-self:start;margin:0 8px;position:relative;height:84%;width:auto;min-width:0;aspect-ratio:.716;padding:0;display:grid;place-items:center;border:1px solid #ffffff36;border-radius:5px;background:#082f41;box-shadow:2px -2px #12142b,4px -4px #1a283a;color:white;font:700 clamp(13px,1vw,25px) system-ui}
+html.in-duel body #root .battleboard.table31.tavern43 .pileL img{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
+html.in-duel body #root .battleboard.table31.tavern43 .pileL b{position:relative;padding:2px 6px;background:#06061590;border-radius:6px}
+html.in-duel body #root .battleboard.table31.tavern43 .pileL.drawL{justify-self:end;background:linear-gradient(135deg,#0d586a,#09273a);border:2px solid #998453}
+html.in-duel body #root .battleboard.table31.tavern43 .pileL.trashL{background:#0d0e194f;box-shadow:none;border:1px dashed #fff3}
+html.in-duel body #root .battleboard.table31.tavern43 .hero43 .pileL{background:#e6edf2;color:#ffffff;margin:0;height:79%;max-width:47%;box-shadow:2px -2px #aaa9b1;border:2px solid white}
+html.in-duel body #root .battleboard.table31.tavern43 .hero43 .pileL b{font-size:.87em;padding:1px 4px}
+#lookPC{display:flex;flex-direction:row-reverse;align-items:start;gap:8px;width:min(42vw,760px);background:none;box-shadow:none;border:0;padding:0}
+#lookPC img{width:48%;max-height:65vh;box-shadow:0 6px 22px #000b;border:3px solid #090a10}
+#lookPC .textL{flex:1;color:#1c1b19;background:#fff9ed;border:3px solid #18151a;border-radius:7px;overflow:hidden;box-shadow:0 6px 15px #0007;font:clamp(13px,.87vw,19px)/1.38 system-ui;max-height:92vh}
+#lookPC b{display:block;color:white;background:#384658;margin:0;padding:8px 11px;font-size:1.12em}
+#lookPC .descL{display:block;padding:11px}
+#lookPC.landPC{width:min(43vw,780px)}
+}
+@media(min-width:960px) and (min-height:570px) and (orientation:landscape){
+html.in-duel body #root .battleboard.table31.tavern43 .playerbar:is(.you,.cpu){background:#100d1c55!important;box-shadow:none}
+html.in-duel body #root .battleboard.table31.tavern43 .hero43:is(.you,.cpu){background:#140f2155!important}
+html.in-duel body #root .battleboard.table31.tavern43 .hero43 .scoreorb{display:block;text-align:center;line-height:1.04}
+html.in-duel body #root .battleboard.table31.tavern43 .fieldbanner .fieldread20{position:relative}
+html.in-duel body #root .battleboard.table31.tavern43 .fieldbanner .fieldread20:after{content:attr(data-fallback);font:600 12px system-ui;white-space:normal;color:#fff}
+html.in-duel body #root .battleboard.table31.tavern43 .chainD .emptyD:after{content:' ';}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .reactcontext17 .reactstrip17{display:none}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .chainD{flex:1 1 80px}
+html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .actionbuttons{max-height:none!important}
+html.in-duel body #root .battleboard.table31.tavern43 .cpuhand .backcard{background:linear-gradient(45deg,transparent 46%,#d1ac6744 47%,transparent 48%),linear-gradient(-45deg,transparent 46%,#d1ac6744 47%,transparent 48%),linear-gradient(35deg,#052e41,#07506a)}
+@media(max-height:740px){html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .reactcontext17>div:last-child{display:none}html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .chainD{min-height:42px}html.in-duel body #root .battleboard.table31.tavern43 .arenaaction .chainD header{padding:2px}}
 }
 </style></head><body><main><header><div><div class="muted" style="letter-spacing:3px;font-size:11px">MARØ / LEGENDARY EDITION</div><h1>RIFTBOUND ARENA</h1><small>Onofficiële fan-tool · 1v1 · versie 0.13 • Legendary Edition</small></div><span class="tag">REAL CARD TRAINING</span></header><nav id="nav"></nav><div id="root"></div><footer class="muted" style="font-size:12px;margin:20px 0">Fanproject, niet verbonden aan Riot Games. Riftbound en League of Legends behoren toe aan hun respectievelijke rechthebbenden. Alle speelkaarten komen uit de geïmporteerde kaartcatalogus.</footer></main>
 <script>
@@ -3225,7 +3316,7 @@ function clearRunes31(){resetRunes31();refreshRunes31();if(pending31)drawPay31()
 function toggleAuto31(){auto31=!auto31;store('tableAuto31',auto31);resetRunes31();refreshRunes31();}
 function runeArt31(d){return catalog.find(c=>c.t==='Rune'&&c.ds?.includes(d)&&c.variant==='base')?.img||catalog.find(c=>c.t==='Rune'&&c.ds?.includes(d))?.img||'';}
 function runeTile31(r,modal=false,p=0){let e=p===0&&taps31.has(r.id),w=p===0&&recycles31.has(r.id),img=runeArt31(r.d),disabled=p!==0||auto31||active(game)!==0;let card=`<span class="runeFace31 ${!r.ready||e?'turned31':''}"><span class="runeGlyph31">${({Fury:'✷',Order:'✦',Mind:'◉',Calm:'❋',Chaos:'✧',Body:'⬢'})[r.d]||'◆'}</span>${img?`<img src="${esc(img)}" alt="" onerror="this.remove()">`:''}<span class="runeName31">${esc(r.d)}</span></span>`;let status=(e?'E':'')+(w?'P':'');return `<div class="runeSlot31 ${e?'tapped31':''} ${w?'recycle31':''}" style="--rune:${colors[r.d]||'#888'}">${modal?`<button type="button" class="runeClick31" ${!r.ready?'disabled':''} onclick="toggleRune31(${r.id},'energy')" aria-label="${esc(r.d)} Energy" aria-pressed="${e}">${card}</button>`:`<button type="button" class="runeClick31" ${disabled?'disabled':''} onclick="toggleRune31(${r.id})" oncontextmenu="event.preventDefault();toggleRune31(${r.id},'power')" aria-label="${esc(r.d)} rune ${r.ready?'ready':'exhausted'}" aria-pressed="${runeMode31==='energy'?e:w}">${card}</button>`}${status?`<span class="runeMark31">${status}</span>`:''}${modal?`<div class="runeChecks31"><button class="${e?'on31':''}" ${!r.ready?'disabled':''} onclick="toggleRune31(${r.id},'energy')">E</button><button class="${w?'on31':''}" onclick="toggleRune31(${r.id},'power')">P</button></div>`:''}</div>`;}
-function runeStrip31(p){let q=game.p[p],n=q.runes.length,cols=!p&&n===5?3:n<=5?Math.max(n,1):n<=8?4:n<=10?5:6,rows=Math.max(1,Math.ceil(n/cols));return `<div class="runeHeader31"><span data-deck=" · ◆ ${q.runeDeck.length}">${p?'CPU RUNES':'JOUW RUNES'} · ${q.runes.filter(r=>r.ready).length}/${q.runes.length} ready</span>${p?'':`<button onclick="toggleAuto31()" class="${auto31?'on31':''}">Auto-pay ${auto31?'aan':'uit'}</button>`}</div><div class="runeStrip31" style="--nD:${Math.max(n,1)};--colsPC:${cols};--rowsPC:${rows}">${q.runes.map(r=>runeTile31(r,false,p)).join('')||'<span class="runeEmpty31">Geen runes</span>'}<span class="runeDeck31" title="Rune Deck">◆<small>${q.runeDeck.length}</small></span></div>${p?'':`<div class="runeControls31"><button ${auto31?'disabled':''} class="${runeMode31==='energy'?'on31':''}" onclick="setRuneMode31('energy')">Exhaust · E</button><button ${auto31?'disabled':''} class="${runeMode31==='power'?'on31':''}" onclick="setRuneMode31('power')">Recycle · P</button><span>${taps31.size} E / ${recycles31.size} P</span><button onclick="clearRunes31()" ${auto31?'disabled':''}>↺</button></div>`}`;}
+function runeStrip31(p){let q=game.p[p],n=q.runes.length,cols=!p&&n===5?3:n<=5?Math.max(n,1):n<=8?4:n<=10?5:6,rows=Math.max(1,Math.ceil(n/cols));return `<div class="runeHeader31"><span data-deck=" · ◆ ${q.runeDeck.length}">${p?'CPU RUNES':'JOUW RUNES'} · ${q.runes.filter(r=>r.ready).length}/${q.runes.length} ready</span>${p?'':`<button onclick="toggleAuto31()" class="${auto31?'on31':''}">Auto-pay ${auto31?'aan':'uit'}</button>`}</div><div class="runeStrip31" style="--nD:${Math.max(n,1)};--wideD:${Math.max(1,n+q.runes.filter(x=>!x.ready||!p&&taps31.has(x.id)).length*.36)};--colsPC:${cols};--rowsPC:${rows}">${q.runes.map(r=>runeTile31(r,false,p)).join('')||'<span class="runeEmpty31">Geen runes</span>'}<span class="runeDeck31" title="Rune Deck">◆<small>${q.runeDeck.length}</small></span></div>${p?'':`<div class="runeControls31"><button ${auto31?'disabled':''} class="${runeMode31==='energy'?'on31':''}" onclick="setRuneMode31('energy')">Exhaust · E</button><button ${auto31?'disabled':''} class="${runeMode31==='power'?'on31':''}" onclick="setRuneMode31('power')">Recycle · P</button><span>${taps31.size} E / ${recycles31.size} P</span><button onclick="clearRunes31()" ${auto31?'disabled':''}>↺</button></div>`}`;}
 function refreshRunes31(){let b=document.querySelector('.battleboard');if(!b||!game)return;for(let p=0;p<2;p++){let el=b.querySelector(p?'.cpuRunes31':'.ownRunes31');if(el){let scroll=el.querySelector('.runeStrip31')?.scrollLeft||0;el.innerHTML=runeStrip31(p);el.querySelector('.runeStrip31').scrollLeft=scroll;}}}
 function closePay31(clear=false){pending31=null;document.querySelector('.payShade31')?.remove();if(clear)clearRunes31();}
 function fillPay31(){if(!pending31)return;taps31=new Set(pending31.spec.exhaust);recycles31=new Set(pending31.spec.recycle);refreshRunes31();drawPay31();}
@@ -4774,11 +4865,11 @@ function probe54(c,ds){let row={id:c.id,name:c.n,type:c.t,status:'blocked',steps
 let qa54=null;
 function runQA54(){if(game&&game.winner===null){drawHub30('Sluit eerst het actieve duel af.');return;}let ds=allDecks();if(!ds.length){drawHub30('Geen geldig testdeck.');return;}qa54={cards:uniqueCards(),ds,rows:[],running:true};hubTab30='qa';drawHub30();setTimeout(()=>tickQA54(qa54),0);}
 function tickQA54(s){if(s!==qa54||!s.running)return;if(game&&game.winner===null){s.running=false;return;}for(let i=0;i<8&&s.rows.length<s.cards.length;i++)s.rows.push(probe54(s.cards[s.rows.length],s.ds));if(s.rows.length>=s.cards.length)s.running=false;if($('.hub30')&&hubTab30==='qa')drawHub30();if(s.running)setTimeout(()=>tickQA54(s),0);}
-function exportQA54(){if(!qa54)return;let r=qa54.rows,blob=new Blob([JSON.stringify({version:'0.62.2',scope:'multiple fixtures and selected outcome checks; not rules certification',total:qa54.cards.length,rows:r},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Riftbound-card-smoke-QA.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-const audit54base=auditHTML32;auditHTML32=function(){let s=qa54,r=s?.rows||[],count=k=>r.filter(x=>x.status===k).length;return '<h3>V0.62.2 · Kaart voor kaart testen</h3><p>Geïsoleerde rooktest per unieke kaart; voert een speelactie, legend-activatie of battlefield-hold uit en controleert vastlopers. Geen bewijs van 100% effectcorrectheid. Geblokkeerd betekent dat extra testscenario’s nodig zijn.</p>'+ (s?.running?btn('Stop kaarttest','qa54.running=false;drawHub30()','danger'):btn('Test alle unieke kaarten','runQA54()','primary'))+(s?'<progress max="'+s.cards.length+'" value="'+r.length+'"></progress><p>'+r.length+'/'+s.cards.length+' · '+count('pass')+' zonder runtimefout · '+count('error')+' fouten · '+count('blocked')+' geblokkeerd · '+count('not-applicable')+' n.v.t.</p>'+btn('Exporteer kaarttest','exportQA54()')+'<details><summary>Runtimefouten</summary>'+r.filter(x=>x.status==='error').map(x=>'<p class="error">'+esc(x.name)+' · '+esc(x.error)+'</p>').join('')+'</details><details><summary>Geblokkeerde scenario’s</summary>'+r.filter(x=>x.status==='blocked').map(x=>'<p>'+esc(x.name)+' · '+esc(x.note)+'</p>').join('')+'</details>':'')+audit54base();};
-const render54base=render;render=function(){render54base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.62.2';};
-const reg54base=registry43;registry43=function(){return {...reg54base(),version:'0.62.2',smokeQA:true}};
-const rep54base=report41;report41=function(){return {...rep54base(),version:'0.62.2',smokeQA:true}};E43.version='0.62.2';
+function exportQA54(){if(!qa54)return;let r=qa54.rows,blob=new Blob([JSON.stringify({version:'0.62.3',scope:'multiple fixtures and selected outcome checks; not rules certification',total:qa54.cards.length,rows:r},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Riftbound-card-smoke-QA.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+const audit54base=auditHTML32;auditHTML32=function(){let s=qa54,r=s?.rows||[],count=k=>r.filter(x=>x.status===k).length;return '<h3>V0.62.3 · Kaart voor kaart testen</h3><p>Geïsoleerde rooktest per unieke kaart; voert een speelactie, legend-activatie of battlefield-hold uit en controleert vastlopers. Geen bewijs van 100% effectcorrectheid. Geblokkeerd betekent dat extra testscenario’s nodig zijn.</p>'+ (s?.running?btn('Stop kaarttest','qa54.running=false;drawHub30()','danger'):btn('Test alle unieke kaarten','runQA54()','primary'))+(s?'<progress max="'+s.cards.length+'" value="'+r.length+'"></progress><p>'+r.length+'/'+s.cards.length+' · '+count('pass')+' zonder runtimefout · '+count('error')+' fouten · '+count('blocked')+' geblokkeerd · '+count('not-applicable')+' n.v.t.</p>'+btn('Exporteer kaarttest','exportQA54()')+'<details><summary>Runtimefouten</summary>'+r.filter(x=>x.status==='error').map(x=>'<p class="error">'+esc(x.name)+' · '+esc(x.error)+'</p>').join('')+'</details><details><summary>Geblokkeerde scenario’s</summary>'+r.filter(x=>x.status==='blocked').map(x=>'<p>'+esc(x.name)+' · '+esc(x.note)+'</p>').join('')+'</details>':'')+audit54base();};
+const render54base=render;render=function(){render54base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.62.3';};
+const reg54base=registry43;registry43=function(){return {...reg54base(),version:'0.62.3',smokeQA:true}};
+const rep54base=report41;report41=function(){return {...rep54base(),version:'0.62.3',smokeQA:true}};E43.version='0.62.3';
 const rules54base=renderRules;renderRules=function(){return '<section><h2>V0.54 · Automatische effectcontrole</h2><p>Kaart-rooktests in Spelmodi / QA. CPU-duels gebruiken reproduceerbare shuffle-seeds. Multi-effect-spells crashen niet meer in de V0.53-dispatcher. Rooktests zijn geen regelcertificering.</p></section>'+rules54base()};
 const lobby54base=realLobby;realLobby=function(){return lobby54base().replaceAll('V0.53','V0.54')};
 
@@ -4849,11 +4940,11 @@ function run55(){
 const audit55base=auditHTML32;
 auditHTML32=function(){
  const r=checks55;
- return '<h3>V0.62.2 · Effecten testen</h3><p>Controleer de uitkomst van vaste spelsituaties met units, gear en Legends.</p>'+
+ return '<h3>V0.62.3 · Effecten testen</h3><p>Controleer de uitkomst van vaste spelsituaties met units, gear en Legends.</p>'+
  btn('Test kaartuitkomsten','run55()','primary')+(r?'<details open><summary>'+r.filter(x=>x.ok).length+' van '+r.length+' scenario’s geslaagd</summary>'+
  r.map(x=>'<p class="'+(x.ok?'':'error')+'">'+(x.ok?'✓ ':'✗ ')+esc(x.name)+' · '+esc(x.label)+(x.ok?'':' · '+esc(x.error))+'</p>').join('')+'</details>':'')+audit55base();
 };
-const lobby55base=realLobby;realLobby=function(){return lobby55base().replaceAll('V0.54','V0.62.2')};
+const lobby55base=realLobby;realLobby=function(){return lobby55base().replaceAll('V0.54','V0.62.3')};
 
 /* V0.56 — card-specific triggers, replacement effects and optional costs */
 const equipment56={
@@ -5863,7 +5954,7 @@ function keywordChecks56(){
 const allTests56=outcomes55;
 outcomes55=function(){return allTests56().concat(keywordChecks56())};
 const ruleBase56=renderRules;
-renderRules=function(){return '<section><h2>V0.62.2 · Kaarteffecten</h2><p>Open Effecten tijdens je prioriteit voor extra kosten, gear, alternatieve speelacties en automatische reddingen. Gewone acties en het logboek blijven daar bereikbaar. Bij Sett en Unlicensed Armory staat automatisch redden standaard aan. Controleer uitkomsten via Spelmodi → Alle decks / QA.</p><p>De kaarttest controleert of een spelsituatie afgehandeld kan worden. De aparte uitkomsttests controleren geselecteerde effecten. Complexe combinaties blijven gedeeltelijk ondersteund, onder meer gekopieerde tekst, triggers buiten de hand, volgorde en keuzes bij gelijktijdige effecten.</p></section>'+ruleBase56()};
+renderRules=function(){return '<section><h2>V0.62.3 · Kaarteffecten</h2><p>Open Effecten tijdens je prioriteit voor extra kosten, gear, alternatieve speelacties en automatische reddingen. Gewone acties en het logboek blijven daar bereikbaar. Bij Sett en Unlicensed Armory staat automatisch redden standaard aan. Controleer uitkomsten via Spelmodi → Alle decks / QA.</p><p>De kaarttest controleert of een spelsituatie afgehandeld kan worden. De aparte uitkomsttests controleren geselecteerde effecten. Complexe combinaties blijven gedeeltelijk ondersteund, onder meer gekopieerde tekst, triggers buiten de hand, volgorde en keuzes bij gelijktijdige effecten.</p></section>'+ruleBase56()};
 function queen62(g,p,ch){let q=g.p[p];revealEnergy56(g,p);let top=q.deck.slice(0,2);log(g,"Rek'Sai onthult "+top.map(h=>card(h).n).join(' / '));offer45(g,p,ch.h,'revealPlay',{ids45:top.map(h=>h.id),loc45:unit(g,ch.h.id)?.loc??ch.h.loc??-1});}
 const priorOptionsU56=choices56;
 choices56=function(g,p,ch){
@@ -6946,13 +7037,13 @@ status09=function(c){
 };
 const oldCoverage58=coverage09;
 coverage09=function(){
- return oldCoverage58().map(r=>pinned58.has(r.id)&&r.status==='candidate'?{...r,implementation:'V0.62.2 · Gerichte effecttest beschikbaar',scenario58:true}:r)
+ return oldCoverage58().map(r=>pinned58.has(r.id)&&r.status==='candidate'?{...r,implementation:'V0.62.3 · Gerichte effecttest beschikbaar',scenario58:true}:r)
 };
 const auditView58=auditHTML32;
 auditHTML32=function(){
  let rows=coverage09(),tested=rows.filter(x=>x.scenario58&&new59.has(x.name)),open=rows.filter(x=>x.status==='partial');
  let group=Object.entries(open.reduce((m,r)=>(m[r.type]=(m[r.type]||0)+1,m),{})).map(([k,n])=>n+' '+k).join(' · ');
- return '<h3>V0.62.2 · Kaarteffecten</h3><p>'+tested.length+' kaarten uit V0.61 hebben nu een gerichte test en staan als herkend geregistreerd. De tests controleren specifieke spelsituaties.</p><details><summary>'+open.length+' gedeeltelijk ondersteund</summary><p>'+esc(group)+'</p>'+open.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<details><summary>'+esc(r.name)+' · '+esc(r.type)+'</summary><p>'+esc(r.text)+'</p><p>'+esc(r.implementation)+'</p></details>').join('')+'</details>'+auditView58()
+ return '<h3>V0.62.3 · Kaarteffecten</h3><p>'+tested.length+' kaarten uit V0.61 hebben nu een gerichte test en staan als herkend geregistreerd. De tests controleren specifieke spelsituaties.</p><details><summary>'+open.length+' gedeeltelijk ondersteund</summary><p>'+esc(group)+'</p>'+open.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<details><summary>'+esc(r.name)+' · '+esc(r.type)+'</summary><p>'+esc(r.text)+'</p><p>'+esc(r.implementation)+'</p></details>').join('')+'</details>'+auditView58()
 };
 test58("Kai'Sa, Daughter of the Void",'Vrije Power en Power voor spells apart besteden',({g,q,u,v,eq,go,play,settle})=>{
  u.c=v.c;go(a=>a.k==='resource16');gold19(g,0);q.gear.at(-1).ready=true;go(a=>a.k==='gold19');
@@ -6979,7 +7070,7 @@ realLobby=function(){
  ${opt}<label class="check60"><input type="checkbox" ${consent?'checked':''} onchange="consent=this.checked;document.querySelector('.play60').disabled=!consent||!options().length"><span>Ik begrijp dat sommige kaarteffecten nog niet automatisch werken.</span></label>
  <button class="play60" ${!consent||!options().length?'disabled':''} onclick="start()">${svg13('play')}Speel duel</button>${notice?'<p class="error">'+esc(notice)+'</p>':''}</div>
  <div class="links60">${[['cup','Spelmodi','Campagne '+profile30.campaign+' / '+campaign30().length,"hubTab30='modes';drawHub30()"],['build','Deckbuilder',options().length+' oefendecks',"setPage('builder')"],['check','Effectcontrole','Kaarten testen',"hubTab30='qa';drawHub30()"]].map(([ic,t,d,fn])=>`<button onclick="${esc(fn)}">${svg13(ic)}<span><b>${t}</b><small>${d}</small></span>${svg13('arrow')}</button>`).join('')}</div>
- </div><div class="data60"><details><summary>Kaartgegevens en effectrapporten</summary>${extras}</details><span>Onofficiële simulator · V0.62.2</span></div>`
+ </div><div class="data60"><details><summary>Kaartgegevens en effectrapporten</summary>${extras}</details><span>Onofficiële simulator · V0.62.3</span></div>`
 };
 const prev60=render;
 render=function(){
@@ -7008,7 +7099,7 @@ let timerPC,sourcePC;
 function hidePC(){clearTimeout(timerPC);sourcePC=null;document.getElementById('lookPC')?.remove()}
 function hoverPC(e){
  if(!desktopPC.matches||e.buttons||!game)return;
- let el=e.target.closest?.('.battleboard .unitrow .gamecard,.battleboard .handtray .gamecard,.battleboard .fieldname,.battleboard .fieldread20');
+ let el=e.target.closest?.('.battleboard .baseL .gamecard,.battleboard .unitrow .gamecard,.battleboard .handtray .gamecard,.battleboard .fieldname,.battleboard .fieldread20');
  if(!el||sourcePC===el)return;
  hidePC();sourcePC=el;
  timerPC=setTimeout(()=>{
@@ -7016,8 +7107,8 @@ function hoverPC(e){
  let land=el.closest('.fieldbanner'),c=land?pool[game.fields[+land.closest('.bfield').dataset.dropZone]?.c]:lookupCard(el.dataset.cardpc)||uniqueCards().find(x=>x.n===el.getAttribute('aria-label'));
  if(!c)return;
  let box=document.createElement('div'),r=el.getBoundingClientRect(),url=artwork(c);box.id='lookPC';if(land)box.className='landPC';
- box.innerHTML=(url?'<img src="'+esc(url)+'" alt="" onerror="this.remove()">':'')+'<b>'+esc(c.n)+'</b>'+esc(c.desc||'');
- document.body.append(box);box.style.transform="translateY(-50%)";box.style.left=(r.right+box.offsetWidth+22<innerWidth?r.right+12:Math.max(6,r.left-box.offsetWidth-12))+'px';box.style.top=innerHeight/2+'px'
+ box.innerHTML=(url?'<img src="'+esc(url)+'" alt="" onerror="this.remove()">':'')+'<div class="textL"><b>'+esc(c.n)+'</b><span class="descL">'+esc(c.desc||'')+'</span></div>';
+ document.body.append(box);box.style.transform="translateY(-50%)";box.style.left=(r.right+box.offsetWidth+22<innerWidth?r.right+12:Math.max(6,r.left-box.offsetWidth-12))+'px';box.style.top=Math.min(innerHeight*.65,Math.max(innerHeight*.35,r.top+r.height/2))+'px'
  },230)
 }
 document.addEventListener('pointerover',hoverPC);
@@ -7030,6 +7121,35 @@ document.addEventListener('wheel',e=>{
  let row=e.target.closest?.('.battleboard .unitrow');
  if(row&&row.scrollWidth>row.clientWidth+1){e.preventDefault();hidePC();row.scrollLeft+=e.deltaY*(e.deltaMode===1?20:1)}
 },{passive:false});
+
+function layoutL(board){
+ let feed=document.createElement('aside');feed.className='journalL';
+ feed.innerHTML='<h5>Spelers <span>Beurt '+game.turnNo+'</span></h5>';
+ for(let p of [1,0]){
+ let q=game.p[p],side=p?'cpu':'you',legend=pool[q.legend],hero=board.querySelector('.hero43.'+side),base=board.querySelector('.boardbase.'+side);
+ if(!hero||!base)continue;
+ let score=q.score+'/'+(hero.querySelector('.scoreorb small')?.textContent.replace('/','')||'8');
+ feed.insertAdjacentHTML('beforeend','<div class="seatL '+(game.turn===p?'activeL':'')+'"><div><b>'+(p?'CPU':'Jij')+'</b><br>'+esc(legend?.n||q.name)+'</div><strong>'+esc(score)+'</strong></div>');
+ let slot=document.createElement('div');slot.className='baseL';slot.onclick=e=>e.stopPropagation();
+ if(legend)slot.innerHTML=visualCard(legend,{action:'openLegend15('+p+')'});
+ if(q.champ&&game.phase!=='mulligan'){
+ let h=p?null:board.querySelector('.handtray [data-uid13="'+q.champ.id+'"]');
+ if(h)slot.append(h);else if(p)slot.insertAdjacentHTML('beforeend',visualCard(card(q.champ),{action:'openInspect(game.p[1].champ.c)'}))
+ }
+ if(slot.children.length<2)slot.insertAdjacentHTML('beforeend','<span class="emptyL">◇</span>');
+ base.prepend(slot);
+ let row=p?1:7,t=q.trash.at(-1),src=t&&artwork(card(t));
+ let pile=document.createElement('button');pile.className='pileL trashL';pile.style.gridArea=row+'/2';pile.title='Trash';pile.innerHTML=(src?'<img alt="" src="'+esc(src)+'" onerror="this.remove()">':'')+'<b>'+q.trash.length+'</b>';pile.onclick=()=>board.querySelectorAll('.hud44 button')[2]?.click();board.append(pile);
+ board.insertAdjacentHTML('beforeend','<div class="pileL drawL" style="grid-area:'+row+'/3" title="Main deck"><b>'+q.deck.length+'</b></div>');
+ hero.insertAdjacentHTML('beforeend','<div class="pileL" title="Rune deck"><b>'+q.runeDeck.length+'</b></div>');
+ if(p===1)continue;let name=board.querySelectorAll('.fieldname');
+ for(let [i,el] of [...name].entries()){let c=pool[game.fields[i].c];el.textContent=game.fields[i].owner===0?'Jouw veld':game.fields[i].owner===1?'CPU-veld':'Onbezet';let read=el.parentElement.querySelector('.fieldread20');if(read&&c){read.setAttribute('aria-label','Lees '+c.n);if(!artwork(c))read.dataset.fallback=c.n}}
+ }
+ let events=journal17(game).events.filter(a=>!a.quiet).slice(0,55);
+ feed.innerHTML+='<h5>Duellog</h5><div class="feedL">'+(events.length?events.map(a=>'<div class="'+(a.p?'foeL':'')+'"><b>'+(a.p?'CPU':'Jij')+'</b> '+esc(a.title)+' <span>'+esc(a.detail||'')+'</span></div>').join(''):game.log.slice(0,40).map(x=>'<div>'+esc(x)+'</div>').join(''))+'</div>';
+ board.append(feed)
+}
+desktopPC?.addEventListener?.('change',()=>{if(game&&page==='arena')render()});
 
 function motionD(){return ui13.fx&&!matchMedia('(prefers-reduced-motion: reduce)').matches}
 function pulseD(el,frames,d=410){
@@ -7051,15 +7171,13 @@ render=function(){
  if(!board||!game||page!=='arena'){stateD=null;return}
  let panel=board.querySelector('.arenaaction'),stack=game.chain.slice().reverse();
  if(panel&&desktopPC.matches){
+ layoutL(board);
  let col=document.createElement('div');col.className='chainD';
  col.innerHTML='<header>CHAIN <span>'+stack.length+'</span></header>'+(stack.length?'':'<div class="emptyD">Geen actieve effecten</div>');
  for(let it of stack){
  let info=chainInfo17(game,it),b=document.createElement('button'),c=pool[it.h.c],img=c&&artwork(c);
  b.className='linkD'+(it.p?' foeD':'');b.innerHTML=(img?'<img alt="" src="'+esc(img)+'" onerror="this.remove()">':'')+'<span><small>'+(it.p?'CPU':'JIJ')+' · '+esc(info.kind)+'</small>'+esc(info.title)+'<small>'+esc(it.canceled?'Geannuleerd':info.detail)+'</small></span>';b.onclick=()=>openInspect(it.h.c);col.append(b)
  }
- let history=journal17(game).events.filter(a=>!a.quiet&&a.title).slice(0,4);
- if(!stack.length&&history.length)col.querySelector('.emptyD')?.remove();
- if(history.length)col.insertAdjacentHTML('beforeend','<header>RECENT</header>'+history.map(a=>'<div class="historyD '+(a.p?'foeD':'')+'"><b>'+(a.p?'CPU':'JIJ')+'</b>'+esc(a.title)+'<span>'+esc(a.detail||'')+'</span></div>').join(''));
  panel.append(col)
  }
  let now=snap13(),top=stack[0];stateD={snap:now,top:top?.id};
