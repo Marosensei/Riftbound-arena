@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena · Marø | V0.60</title><style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Riftbound Arena · Marø | V0.61</title><style>
 :root{color-scheme:dark;--bg:#0b1019;--panel:#0f1d33;--line:#315274;--gold:#8fd3ff;--muted:#b2c6dd;--blue:#8dc9ff;--red:#ffa5a1}*{box-sizing:border-box}
 html,body{min-height:100dvh;overflow-x:hidden} body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 @media (orientation:landscape){ main{padding:10px 10px calc(10px + env(safe-area-inset-bottom)); max-width:1400px} header{gap:8px} section,.panel{padding:12px} .layout{grid-template-columns:minmax(0,1fr) 250px;gap:10px} .hand{min-height:118px} }
@@ -1533,7 +1533,7 @@ const action15base=action;action=function(g,p,a){if(!a)return false;let special=
  if(a.k==='recycle15'||a.k==='revealUnit15'){let o=g.choice15;g.phase=o.phase;g.focus=o.focus;delete g.choice15;let h=o.cards.find(x=>x.id===a.id);q.deck.push(...o.cards.filter(x=>x.id!==h?.id));if(h){let c=card(h),[e,pw]=revealPrice58(g,p,c,a,0);pay(g,p,payment09(g,p,e,c.d,pw,a));q.played++;if(c.t==='spell')q.spells++;chain15(g,p,{...h,fromReveal15:true,legion:q.played>1},a);}return true}
  let ok=action15base(g,p,a);if(!ok)return false;tidy15(g);refresh15(g);if(g.winner!==null)return true;
  if(played){let c=card(played);if(c.eq15?.playXP)pending14(g,p,played,[{op:'xp10',n:c.eq15.playXP,count:0}]);if(c.t==='spell'&&leg15(g,p)==='lux'&&cost(g,p,c,false)[0]>=5)pending14(g,p,legs15(g,p),[{op:'draw',n:1,count:0}])}
- for(let prev of moving){let u=unit(g,prev.id);if(!u||u.loc===prev.loc)continue;for(let h of gearOf15(g,u)){let e=card(h).eq15;if(e.move&&u.loc>=0)pending14(g,p,u,[{op:'selfMight14',n:e.move,count:0}]);if(e.moveRecruit)pending14(g,p,u,[{op:'token11',tokenName:'Recruit',n:1,count:0,where:'here'}])}}
+
  if(g.show?.combat&&(g.show!==prevShow||!oldCombat))for(let u of allUnits(g).filter(x=>x.loc===g.show.f))for(let h of gearOf15(g,u)){let e=card(h).eq15;if(e.combatDamage)pending14(g,u.owner,h,[{op:'damage',n:e.combatDamage,count:1,side:'enemy',zone:'field',location14:u.loc}]);if(e.combatAll)pending14(g,u.owner,h,[{op:'gearAoE15',loc:u.loc,n:e.combatAll,count:0}])}
  flush14(g);flushOffer15(g);return true};
 // Reveal choice is postponed until the enclosing chain has finished restoring priority.
@@ -2115,7 +2115,7 @@ const choices21=new Set(['v18:shakedown21','v18:edict21','v18:keep21','v18:whirl
 const act21=action;action=function(g,p,a){let c=g.choice16;if(g.phase!=='choice16'||!choices21.has(c?.kind))return act21(g,p,a);if(!a||active(g)!==p||!options16(g,p).some(x=>JSON.stringify(x)===JSON.stringify(a)))return false;let q=g.p[p],u=unit(g,a.id),k=c.kind;
  if(k==='v18:predict521'){c.left=c.left.filter(i=>i!==a.id);(a.top?c.top:c.bottom).push(a.id);if(c.left.length)return true;let top=c.top.map(i=>q.deck.find(h=>h.id===i)).filter(Boolean),bottom=c.bottom.map(i=>q.deck.find(h=>h.id===i)).filter(Boolean),used=new Set([...c.top,...c.bottom]);q.deck=[...top,...q.deck.filter(h=>!used.has(h.id)),...bottom];restore21(g,c);draw(g,p,2);cleanup21(g);return true}
  if(k==='v18:overt21'){if(a.spend&&u?.permBuff){u.permBuff=false;u.ready=true}c.left.shift();if(c.left.length)return true;q.units.forEach(u=>u.permBuff=true);restore21(g,c);cleanup21(g);return true}
- restore21(g,c);switch(k){case'v18:shakedown21':if(u){if(a.allowDraw)draw(g,c.caster,2);else u.damage+=6}break;case'v18:edict21':if(u)kill(g,u);break;case'v18:keep21':c.batch.ids.push(a.id);if(--c.batch.remaining===0)for(let v of [...allUnits(g)])if(!c.batch.ids.includes(v.id))kill(g,v);break;case'v18:whirlwind21':if(u&&a.k==='pick18')bounce18(g,u);break;case'v18:verdict21':if(u)moveToDeck21(g,u,a.top);break;case'v18:strength21':{let other=g.p[1-p],h=other.hand.find(h=>h.id===a.id);if(h){other.hand=other.hand.filter(x=>x.id!==h.id);other.deck.push(h);log(g,'Decree of Strength · '+card(h).n+' gerecycled')}break}}
+ restore21(g,c);switch(k){case'v18:shakedown21':if(u){if(a.allowDraw)draw(g,c.caster,2);else delayed61(g,c.caster,c.h,u,6,c.h.bonus35||0)}break;case'v18:edict21':if(u)kill(g,u);break;case'v18:keep21':c.batch.ids.push(a.id);if(--c.batch.remaining===0)for(let v of [...allUnits(g)])if(!c.batch.ids.includes(v.id))kill(g,v);break;case'v18:whirlwind21':if(u&&a.k==='pick18')bounce18(g,u);break;case'v18:verdict21':if(u)moveToDeck21(g,u,a.top);break;case'v18:strength21':{let other=g.p[1-p],h=other.hand.find(h=>h.id===a.id);if(h){other.hand=other.hand.filter(x=>x.id!==h.id);other.deck.push(h);log(g,'Decree of Strength · '+card(h).n+' gerecycled')}break}}
  cleanup21(g);return true};
 const lbl21=label15;label15=function(g,p,a){let c=g.choice16,q=g.p[p],u=unit(g,a.id),n=u?card(u).n:'';switch(c?.kind){case'v18:shakedown21':return a.allowDraw?'Laat de caster 2 kaarten trekken':'Ontvang 6 schade op '+n;case'v18:edict21':return 'Vernietig '+n;case'v18:keep21':return 'Behoud '+n;case'v18:whirlwind21':return a.k==='skip18'?'Niet terugsturen':'Terug naar hand: '+n;case'v18:verdict21':return (a.top?'Bovenop':'Onderop')+' deck: '+n;case'v18:strength21':return 'Recycle '+card(g.p[1-p].hand.find(h=>h.id===a.id)).n;case'v18:predict521':return (a.top?'Behoud bovenop (in deze volgorde): ':'Recycle: ')+card(q.deck.find(h=>h.id===a.id)).n;case'v18:overt21':return (a.spend?'Spend buff & ready: ':'Buff behouden: ')+n}return lbl21(g,p,a)};
 const ai21=ai;ai=function(g,p){let c=g.choice16;if(g.phase==='choice16'&&choices21.has(c?.kind)){let opts=options16(g,p);if(c.kind==='v18:shakedown21')return opts.find(a=>a.allowDraw===(might(g,unit(g,c.unitId))<=6));if(c.kind==='v18:keep21')return opts.sort((a,b)=>might(g,unit(g,b.id))-might(g,unit(g,a.id)))[0];if(c.kind==='v18:overt21')return opts.find(a=>a.spend===!unit(g,a.id).ready)||opts[0];if(c.kind==='v18:whirlwind21')return opts.filter(a=>unit(g,a.id)?.owner===1-p).sort((a,b)=>might(g,unit(g,b.id))-might(g,unit(g,a.id)))[0]||opts[0];return opts[0]}return ai21(g,p)};
@@ -2178,7 +2178,7 @@ const oldFx22=resolveEffects;resolveEffects=function(g,it,c){if(!c.custom22)retu
  case'discord22':{let es=ids.map(i=>unit(g,i)).filter(x=>ok(x,t20('x','enemy','any',{domain20:'Order'})));if(es.reduce((n,x)=>n+might(g,x),0)<=5)for(let x of es)bounce18(g,x);break}
  case'shadowDash22':if(ok(u)&&[0,1].includes(field)&&at(g,field,p).length){move(u,field);let friends=at(g,field,p);if(friends.length===2)friends.forEach(x=>x.buff++)}break;
  case'shuriken22':if(ok(v,c.fx[1]))v.damage+=2;if(ok(u)&&a.dest20!==u.loc)move(u,a.dest20);break;
- case'ntofo22':if(ok(u)){u.tempShield=(u.tempShield||0)+2;if(ok(v,c.fx[1])){let n=(card(u).shield||0)+(u.tempShield||0)+gearOf15(g,u).reduce((s,h)=>s+(card(h).eq15.shield||0),0);v.damage+=n}}break;
+ case'ntofo22':if(ok(u)){u.tempShield=(u.tempShield||0)+2;if(ok(v,c.fx[1])){v.damage+=shield51(g,u)}}break;
  }log(g,c.n+' · effect uitgevoerd');};
 const oldTap22=tapGameCard;tapGameCard=function(i,k){let h=game&&hand15(game.p[0],i),c=h&&card(h);if(k!=='unit'&&c?.custom22&&game.phase!=='mulligan'&&active(game)===0){let opts=legal(game,0).filter(a=>a.k==='play'&&a.id===i);if(opts.length){sheet15(c.n,opts.map(a=>({label:spellLabel20(game,0,a),fn:()=>human(a),primary:true})),`<p>${esc(c.desc)}</p>`);return}}return oldTap22(i,k)};
 const oldLabel22=spellLabel20;spellLabel20=function(g,p,a){let s=oldLabel22(g,p,a);if(a.trash22)s+=' · '+(a.trash22.map(i=>g.p.flatMap(q=>q.trash).find(h=>h.id===i)).filter(Boolean).map(h=>card(h).n).join(' / ')||'Geen kaart kiezen');return s};
@@ -2198,9 +2198,9 @@ function subsets23(items,n,cb,at=0,arr=[]){cb(arr);if(arr.length>=n)return;for(l
 function multi23(items,n,cb,at=0,arr=[]){if(arr.length===n){cb(arr);return}for(let i=at;i<items.length;i++)multi23(items,n,cb,i,[...arr,items[i]])}
 function spellOp23(c){return c?.custom23?c.fx[0].op.slice(4):''}
 function target23(g,p,u,side='any',zone='any'){return validEffectTarget(g,p,t20('x',side,zone),u)}
-function chainTarget23(g,p,it,kind,u){if(!it||it.canceled||card(it.h)?.uncounter20)return false;let spell=!it.ability&&card(it.h)?.t==='spell',ids=[...(it.a?.targets||[]),...(it.a?.target!=null&&unit(g,it.a.target)?[it.a.target]:[])],friends=ids.filter(i=>unit(g,i)?.owner===p);let gearIds=[it.a?.gear20,it.a?.gearTarget18,it.a?.gear].filter(i=>i!=null),friendGear=gearIds.some(i=>gearTarget20(g,i)?.p===p);
+function chainTarget23(g,p,it,kind,u){if(!it||it.canceled||card(it.h)?.uncounter20)return false;let spell=!it.ability&&card(it.h)?.t==='spell',ids=[...(it.a?.targets||[]),...(it.a?.target!=null&&unit(g,it.a.target)?[it.a.target]:[])],friends=ids.filter(i=>unit(g,i)?.owner===p);let gearIds=[it.a,it.a?.repeat23].filter(Boolean).flatMap(a=>[a.gear20,a.gearTarget18,a.gear,...(a.readySet23||[]).filter(t=>t.t==='gear').map(t=>t.id)]).filter(i=>i!=null),friendGear=gearIds.some(i=>gearTarget20(g,i)?.p===p);
  if(kind==='notfast')return it.p!==p&&(spell||it.ability)&&(friends.length>0||friendGear);
- if(kind==='repulse')return it.p!==p&&(spell||it.ability)&&u?.loc>=0&&friends.includes(u.id)&&friends.every(i=>i===u.id);
+ if(kind==='repulse')return u?.owner===p&&it.p!==p&&(spell||it.ability)&&u?.loc>=0&&friends.includes(u.id)&&friends.every(i=>i===u.id);
  if(!spell)return false;
  if(kind==='crumbling')return true; // Condition checked at resolution, not on casting.
  if(kind==='rebuttal')return card(it.h).e<=4;
@@ -2313,7 +2313,7 @@ const resolveFx23old=resolveEffects;resolveEffects=function(g,it,c){if(!c.custom
  case'pursuit':if(ok(u,'friendly')){move23(g,u,a.dest20);if(gear?.p===p)attach15(g,p,gear.h,u);u.pursuit23=true;refresh15(g)}break;
  case'counterstrike':if(ok(u))u.preventNext23=(Number(u.preventNext23)||0)+1;draw(g,p,1);break;
  case'barrier':if(ok(u))u.preventN23=(u.preventN23||0)+7;break;
- case'riposte':if(ok(u,'friendly')&&chainTarget23(g,p,target,op)){u.buff+=card(target.h).e;cancel23(g,target)}break;
+ case'riposte':if(chainTarget23(g,p,target,op)){if(ok(u,'friendly'))u.buff+=card(target.h).e;cancel23(g,target)}break;
  case'smite':if(ok(u,'any','field')){u.banishDeath23=true;deal23(g,u,3)}break;
  case'square':if(ok(u))u.tempAssault=(u.tempAssault||0)+4;break;
  case'skyward':if(ok(u,'enemy'))move23(g,u,a.dest20);if(xp10(g,p)>=6&&ok(v,'enemy'))v.stun=true;break;
@@ -2439,7 +2439,7 @@ const act24old=action;action=function(g,p,a){if(!a)return false;let q=g.p[p],c=g
  case'v18:blind24':{let o=g.p[c.source24],h=o.deck.find(x=>x.id===c.cardId24);if(h){o.deck=o.deck.filter(x=>x.id!==h.id);rememberOwner24(g,h.id,c.source24);if(a.k==='skip18'||!playCard24(g,p,h,a,true))(o.banished20??=[]).push(h)}break}
  case'v18:future24':{let top=q.deck.splice(0,5),h=top.find(x=>x.id===a.id);q.deck.push(...top.filter(x=>x!==h));if(h&&(a.unplayable24||!playCard24(g,p,h,a,false)))q.deck.push(h);break}
  case'v18:gearlook24':{let top=q.deck.splice(0,5),h=top.find(x=>x.id===a.id);q.deck.push(...top.filter(x=>x!==h));if(h)q.hand.push(h);break}
- case'v18:bomb24':{let u=unit(g,a.id);if(u?.owner===1-p&&u.loc===c.field24)deal23(g,u,2);break}
+ case'v18:bomb24':{let u=unit(g,a.id);if(u?.owner===1-p&&u.loc===c.field24)delayed61(g,p,c.h,u,2);break}
  case'v18:shadow24':{let h=q.trash.find(x=>x.id===a.id),u=unit(g,c.unitId);if(a.k==='pick18'&&h&&u){q.trash=q.trash.filter(x=>x.id!==h.id);(q.banished20??=[]).push(h);u.tempAssault=(u.tempAssault||0)+4}break}
  case'v18:deathbelow24':case'v18:grenade24':if(a.k==='pick18'){let o=g.p[a.source24],h=o.trash.find(x=>x.id===c.h.id);if(h){pay(g,p,payment09(g,p,0,'Colorless',1,{targets:[a.id]}));o.trash=o.trash.filter(x=>x.id!==h.id);rememberOwner24(g,h.id,a.source24);q.spells++;q.played++;q.spellsTurn23=q.spells-(q.spellsAtStart23??0);chain15(g,p,{...h,grenade24:c.count24||0},{k:'play',id:h.id,targets:[a.id]})}}break}
  fixOwner24(g);cleanup21(g);stageContests(g);return true}
@@ -3547,13 +3547,13 @@ function choiceAction35(g,p,a){let c=g.choice16,q=g.p[p],k=c.kind.slice(8),u=uni
  case'detonate':if(a.kind35==='unit'&&u)kill(g,u);else{let x=q.gear.find(x=>x.id===a.id);if(x)gearKill18(g,p,x)}draw(g,p,1);break;
  case'dock':if(u){let h=liveGear35(g,p,c.h);if(h&&!u.token)h.dock35={id:u.id,c:u.c,owner:u.owner};removeUnit20(g,u,'banish')}break;
  case'blast':if(u)move27(g,u,a.loc35);break;
- case'ball':if(a.mode35==='draw')draw(g,p,1);else for(let x of at(g,c.field35,1-p))deal23(g,x,2);break;
+ case'ball':if(a.mode35==='draw')draw(g,p,1);else for(let x of at(g,c.field35,1-p))delayed61(g,p,c.h,x,2);break;
  case'legendChannel':legs15(g,p).ready=false;exChannel18(g,p,1);break;
  case'readyRunes':{let x=q.runes.find(x=>x.id===a.id);if(x)x.ready=true;legs15(g,p).ready=false;if(c.left35>1&&q.runes.some(x=>!x.ready))offer35(g,p,c.h,'readyRunes',{left35:c.left35-1,started35:true});break}
  case'irelia':legs15(g,p).ready=false;if(u)u.ready=true;break;case'ireliaConquer':legs15(g,p).ready=true;break;
  case'viReady':legs15(g,p).ready=false;if(u)u.ready=true;break;
  case'jarvan':legs15(g,p).ready=false;if(u)move27(g,u,c.field35);break;
- case'gearDamage':if(u)deal23(g,u,c.n35);break;
+ case'gearDamage':if(u)delayed61(g,p,c.h,u,c.n35);break;
  }cleanup21(g);return true;
 }
 const action35=action;action=function(g,p,a){if(!a)return false;let q=g.p[p];if(g.choice16?.kind.startsWith('v18:v35:'))return choiceAction35(g,p,a);
@@ -3619,7 +3619,7 @@ const rb35=render;render=function(){rb35();if(!game||game.phase!=='choice16'||ac
 let ctx36=null;
 protect23=function(g,fn,spell){if(ctx36?.g===g)return fn();let old=ctx36,records=[];ctx36={g,spell,bonus:0,source:null};try{for(let u of allUnits(g)){let desc=Object.getOwnPropertyDescriptor(u,'damage');if(desc?.get)continue;let n=u.damage||0;records.push([u,()=>n]);Object.defineProperty(u,'damage',{configurable:true,enumerable:true,get(){return n},set(value){if(value<=n){n=value;return}let d=value-n;if((cfg37(u).moveImmune&&u.moveTurn28===g.turnNo&&u.moveCount28>=2)||(ctx36.spell&&cfg37(u).spellImmune&&g.p[u.owner].runes.length>=7&&ctx36.source!==u.owner)||(cfg37(u).emp?.combatOnly&&u.empowered14&&!(g.show?.combat&&g.show.f===u.loc))){log(g,card(u).n+' · damage voorkomen');return}if(ctx36.spell){d+=ctx36.bonus;if(fieldName18(g,u.loc)==='Void Gate')d++;}if(u.doubleDamage27)d*=2;if(ctx36.spell&&g.preventSpells23===g.turnNo){log(g,card(u).n+' · spell/ability damage voorkomen');return}if(u.preventNext23){delete u.preventNext23;log(g,card(u).n+' · damage voorkomen');return}let prevented=Math.min(d,u.preventN23||0);if(prevented){u.preventN23-=prevented;log(g,card(u).n+' · '+prevented+' damage voorkomen')}n+=d-prevented;}})}return fn()}finally{for(let [u,get] of records){let n=get();delete u.damage;u.damage=n}ctx36=old}};
 // The previous gate interceptor is bypassed while this unified damage pipeline is in use.
-const resolve36=resolve;resolve=function(g,it){let spell=!!(it.ability||card(it.h)?.t==='spell'),oldGate=gateDepth19;gateDepth19++;try{return protect23(g,()=>{let prev=ctx36.bonus,prevSource=ctx36.source;ctx36.source=it.p;ctx36.bonus=spell?(g.p[it.p].gear.filter(h=>n35(h)==="Rabadon's Deathcrown"&&unit(g,h.attached15)).length*3+g.p[it.p].units.reduce((n,u)=>n+(cfg37(u).bonus||0),0)+(!it.ability?(it.h.bonus35??g.p[it.p].bonusSpell35??0):0)):0;try{return resolve36(g,it)}finally{ctx36.bonus=prev;ctx36.source=prevSource}},spell)}finally{gateDepth19=oldGate}};
+const resolve36=resolve;resolve=function(g,it){let spell=!!(it.ability||card(it.h)?.t==='spell'),oldGate=gateDepth19;gateDepth19++;try{return protect23(g,()=>{let prev=ctx36.bonus,prevSource=ctx36.source;ctx36.source=it.p;ctx36.bonus=spell?(bonus61(g,it.p,it.ability?it.h:null)+(!it.ability?(it.h.bonus35??g.p[it.p].bonusSpell35??0):0)):0;try{return resolve36(g,it)}finally{ctx36.bonus=prev;ctx36.source=prevSource}},spell)}finally{gateDepth19=oldGate}};
 // Retain the single-instance damage path; the old bonus wrapper is replaced at build time.
 // Move restrictions are checked at announcement and again at resolution.
 const moves36=new Map([['Charm','dest20'],['Ride the Wind','dest20'],['Twilight Step','dest20'],['Showstopper','dest20'],['Shadow Dash','field20'],['Siren\'s Song','dest20'],['Void Assault','dest20'],['Shuriken Flip','dest20']]);
@@ -4428,7 +4428,7 @@ function withOutside48(g,p,fn){let prior=outside48;outside48={g,p};try{return fn
 function withReveals48(g,p,fn){let changed=[];for(let c of Object.values(pool))if(revealCards48.has(c.n)&&c.playable&&!c.extra45?.mandatory){changed.push([c,c.mode]);c.mode='Effectroute V0.48 · reveal';}
  try{return withOutside48(g,p,fn)}finally{for(let [c,m] of changed)c.mode=m;}}
 const cost48base=cost;
-cost=function(g,p,c,acc){let [e,w]=cost48base(g,p,c,acc),q=g.p[p];if(c.n==='Void Drone'&&outside48?.g===g&&outside48.p===p)e=Math.max(acc?1:0,e-2);
+cost=function(g,p,c,acc){let [e,w]=cost48base(g,p,c,acc),q=g.p[p];if(['Void Drone','Drag Under'].includes(c.n)&&outside48?.g===g&&outside48.p===p)e=Math.max(acc?1:0,e-2);
  if(c.n==='Needlessly Large Yordle'&&q.holdTurn48===g.turnNo){let n=q.holdPoints48||0;e=Math.max(acc?1:0,e-2*n);w=Math.max(acc?1:0,w-n);}return [e,w]};
 const rushCost48base=rushCost18;
 rushCost18=function(g,p,c,acc=false){return withOutside48(g,p,()=>rushCost48base(g,p,c,acc));};
@@ -4665,11 +4665,11 @@ function probe54(c,ds){let row={id:c.id,name:c.n,type:c.t,status:'blocked',steps
 let qa54=null;
 function runQA54(){if(game&&game.winner===null){drawHub30('Sluit eerst het actieve duel af.');return;}let ds=allDecks();if(!ds.length){drawHub30('Geen geldig testdeck.');return;}qa54={cards:uniqueCards(),ds,rows:[],running:true};hubTab30='qa';drawHub30();setTimeout(()=>tickQA54(qa54),0);}
 function tickQA54(s){if(s!==qa54||!s.running)return;if(game&&game.winner===null){s.running=false;return;}for(let i=0;i<8&&s.rows.length<s.cards.length;i++)s.rows.push(probe54(s.cards[s.rows.length],s.ds));if(s.rows.length>=s.cards.length)s.running=false;if($('.hub30')&&hubTab30==='qa')drawHub30();if(s.running)setTimeout(()=>tickQA54(s),0);}
-function exportQA54(){if(!qa54)return;let r=qa54.rows,blob=new Blob([JSON.stringify({version:'0.60',scope:'multiple fixtures and selected outcome checks; not rules certification',total:qa54.cards.length,rows:r},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Riftbound-card-smoke-QA.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-const audit54base=auditHTML32;auditHTML32=function(){let s=qa54,r=s?.rows||[],count=k=>r.filter(x=>x.status===k).length;return '<h3>V0.60 · Kaart voor kaart testen</h3><p>Geïsoleerde rooktest per unieke kaart; voert een speelactie, legend-activatie of battlefield-hold uit en controleert vastlopers. Geen bewijs van 100% effectcorrectheid. Geblokkeerd betekent dat extra testscenario’s nodig zijn.</p>'+ (s?.running?btn('Stop kaarttest','qa54.running=false;drawHub30()','danger'):btn('Test alle unieke kaarten','runQA54()','primary'))+(s?'<progress max="'+s.cards.length+'" value="'+r.length+'"></progress><p>'+r.length+'/'+s.cards.length+' · '+count('pass')+' zonder runtimefout · '+count('error')+' fouten · '+count('blocked')+' geblokkeerd · '+count('not-applicable')+' n.v.t.</p>'+btn('Exporteer kaarttest','exportQA54()')+'<details><summary>Runtimefouten</summary>'+r.filter(x=>x.status==='error').map(x=>'<p class="error">'+esc(x.name)+' · '+esc(x.error)+'</p>').join('')+'</details><details><summary>Geblokkeerde scenario’s</summary>'+r.filter(x=>x.status==='blocked').map(x=>'<p>'+esc(x.name)+' · '+esc(x.note)+'</p>').join('')+'</details>':'')+audit54base();};
-const render54base=render;render=function(){render54base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.60';};
-const reg54base=registry43;registry43=function(){return {...reg54base(),version:'0.60',smokeQA:true}};
-const rep54base=report41;report41=function(){return {...rep54base(),version:'0.60',smokeQA:true}};E43.version='0.60';
+function exportQA54(){if(!qa54)return;let r=qa54.rows,blob=new Blob([JSON.stringify({version:'0.61',scope:'multiple fixtures and selected outcome checks; not rules certification',total:qa54.cards.length,rows:r},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Riftbound-card-smoke-QA.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+const audit54base=auditHTML32;auditHTML32=function(){let s=qa54,r=s?.rows||[],count=k=>r.filter(x=>x.status===k).length;return '<h3>V0.61 · Kaart voor kaart testen</h3><p>Geïsoleerde rooktest per unieke kaart; voert een speelactie, legend-activatie of battlefield-hold uit en controleert vastlopers. Geen bewijs van 100% effectcorrectheid. Geblokkeerd betekent dat extra testscenario’s nodig zijn.</p>'+ (s?.running?btn('Stop kaarttest','qa54.running=false;drawHub30()','danger'):btn('Test alle unieke kaarten','runQA54()','primary'))+(s?'<progress max="'+s.cards.length+'" value="'+r.length+'"></progress><p>'+r.length+'/'+s.cards.length+' · '+count('pass')+' zonder runtimefout · '+count('error')+' fouten · '+count('blocked')+' geblokkeerd · '+count('not-applicable')+' n.v.t.</p>'+btn('Exporteer kaarttest','exportQA54()')+'<details><summary>Runtimefouten</summary>'+r.filter(x=>x.status==='error').map(x=>'<p class="error">'+esc(x.name)+' · '+esc(x.error)+'</p>').join('')+'</details><details><summary>Geblokkeerde scenario’s</summary>'+r.filter(x=>x.status==='blocked').map(x=>'<p>'+esc(x.name)+' · '+esc(x.note)+'</p>').join('')+'</details>':'')+audit54base();};
+const render54base=render;render=function(){render54base();let top=document.querySelector('.battleboard .arena-top > span:first-child');if(top)top.innerHTML='<span class="mark">◈</span> RIFTBOUND · V0.61';};
+const reg54base=registry43;registry43=function(){return {...reg54base(),version:'0.61',smokeQA:true}};
+const rep54base=report41;report41=function(){return {...rep54base(),version:'0.61',smokeQA:true}};E43.version='0.61';
 const rules54base=renderRules;renderRules=function(){return '<section><h2>V0.54 · Automatische effectcontrole</h2><p>Kaart-rooktests in Spelmodi / QA. CPU-duels gebruiken reproduceerbare shuffle-seeds. Multi-effect-spells crashen niet meer in de V0.53-dispatcher. Rooktests zijn geen regelcertificering.</p></section>'+rules54base()};
 const lobby54base=realLobby;realLobby=function(){return lobby54base().replaceAll('V0.53','V0.54')};
 
@@ -4740,11 +4740,11 @@ function run55(){
 const audit55base=auditHTML32;
 auditHTML32=function(){
  const r=checks55;
- return '<h3>V0.60 · Effecten testen</h3><p>Controleer de uitkomst van vaste spelsituaties met units, gear en Legends.</p>'+
+ return '<h3>V0.61 · Effecten testen</h3><p>Controleer de uitkomst van vaste spelsituaties met units, gear en Legends.</p>'+
  btn('Test kaartuitkomsten','run55()','primary')+(r?'<details open><summary>'+r.filter(x=>x.ok).length+' van '+r.length+' scenario’s geslaagd</summary>'+
  r.map(x=>'<p class="'+(x.ok?'':'error')+'">'+(x.ok?'✓ ':'✗ ')+esc(x.name)+' · '+esc(x.label)+(x.ok?'':' · '+esc(x.error))+'</p>').join('')+'</details>':'')+audit55base();
 };
-const lobby55base=realLobby;realLobby=function(){return lobby55base().replaceAll('V0.54','V0.60')};
+const lobby55base=realLobby;realLobby=function(){return lobby55base().replaceAll('V0.54','V0.61')};
 
 /* V0.56 — card-specific triggers, replacement effects and optional costs */
 const equipment56={
@@ -5754,7 +5754,7 @@ function keywordChecks56(){
 const allTests56=outcomes55;
 outcomes55=function(){return allTests56().concat(keywordChecks56())};
 const ruleBase56=renderRules;
-renderRules=function(){return '<section><h2>V0.60 · Kaarteffecten</h2><p>Open Effecten tijdens je prioriteit voor extra kosten, gear, alternatieve speelacties en automatische reddingen. Gewone acties en het logboek blijven daar bereikbaar. Bij Sett en Unlicensed Armory staat automatisch redden standaard aan. Controleer uitkomsten via Spelmodi → Alle decks / QA.</p><p>De kaarttest controleert of een spelsituatie afgehandeld kan worden. De aparte uitkomsttests controleren geselecteerde effecten. Complexe combinaties blijven gedeeltelijk ondersteund, onder meer gekopieerde tekst, triggers buiten de hand, volgorde en keuzes bij gelijktijdige effecten.</p></section>'+ruleBase56()};
+renderRules=function(){return '<section><h2>V0.61 · Kaarteffecten</h2><p>Open Effecten tijdens je prioriteit voor extra kosten, gear, alternatieve speelacties en automatische reddingen. Gewone acties en het logboek blijven daar bereikbaar. Bij Sett en Unlicensed Armory staat automatisch redden standaard aan. Controleer uitkomsten via Spelmodi → Alle decks / QA.</p><p>De kaarttest controleert of een spelsituatie afgehandeld kan worden. De aparte uitkomsttests controleren geselecteerde effecten. Complexe combinaties blijven gedeeltelijk ondersteund, onder meer gekopieerde tekst, triggers buiten de hand, volgorde en keuzes bij gelijktijdige effecten.</p></section>'+ruleBase56()};
 const priorOptionsU56=choices56;
 choices56=function(g,p,ch){
  if(ch.kind!=='v18:v56:hatch')return priorOptionsU56(g,p,ch);
@@ -6662,7 +6662,114 @@ for(let n of ['Raging Firebrand','Prepared Neophyte'])test58(n,'Zware spell en e
  if(n==='Prepared Neophyte'){eq(might(g,u),b+4);g.turnNo++;eq(might(g,u),b)}
 });
 
-const new59=new Set([...checked58].filter(n=>!prior59.has(n)));
+const before61=new Set(checked58);
+function bonus61(g,p,h){
+ let q=g.p[p];
+ return q.units.reduce((n,u)=>n+(cfg37(u).bonus||0)+(h&&card(h)?.t==='gear'&&is51(u,'Ziggs, Short-Fused')?1:0),0)+q.gear.filter(x=>is51(x,"Rabadon's Deathcrown")&&unit(g,x.attached15)).length*3
+}
+function delayed61(g,p,h,u,n,extra=0){
+ if(!u)return;
+ protect23(g,()=>{
+  let prev={...ctx36};
+  try{Object.assign(ctx36,{spell:true,source:p,bonus:bonus61(g,p,h)+extra});deal23(g,u,n)}
+  finally{Object.assign(ctx36,prev)}
+ },true)
+}
+const moved61=moved28;
+moved28=function(g,u,old){
+ moved61(g,u,old);
+ if(!u||u.loc===old)return;
+ for(let h of gearOf15(g,u)){
+  let e=card(h).eq15;
+  if(e?.move&&u.loc>=0)pending14(g,u.owner,u,[{op:'selfMight14',n:e.move,count:0}]);
+  if(e?.moveRecruit)pending14(g,u.owner,u,[{op:'token11',tokenName:'Recruit',n:1,count:0,where:'here'}])
+ }
+};
+
+const first61=cases56.length;
+function check61(n,label,fn,full=true){
+ test58(n,label,ctx=>{
+ let {g,q,r,u,v,c,go,play,eq}=ctx;
+ if(c.t!=='unit')u.c=v.c;
+ ctx.duel=()=>{scene56(g,c,'chain');u.buff=12;return g.chain[0]};
+ ctx.pass=()=>{go(a=>a.k==='pass');go(a=>a.k==='pass')};
+ ctx.cast=(s,...ids)=>{let h=handle56(s);q.runes.forEach(t=>t.d=card(h).d);return play(s,a=>!a.repeat23&&(!ids.length||a.targets?.join()===ids.join()))};
+ ctx.field=(n,f=0)=>{g.fields[f].c=lookup56(n).id};
+ fn(ctx)
+ },full)
+}
+for(let n of ['Not So Fast','Repulse','Riposte','Abandon','Lilting Lullaby','Crumbling Sands','Flurry of Feathers','Hard Bargain','Rebuttal'])check61(n,'Reactie op Piercing Light, kosten en eindzone',({g,q,r,u,v,duel,play,eq,settle,go,pass})=>{
+ let it=duel(),b=u.buff;play(n,a=>a.target===it.id&&!a.repeat23&&(n!=='Riposte'||a.targets[0]===u.id));
+ if(n==='Hard Bargain'||n==='Rebuttal'){pass();go(a=>a.pay23===false||a.steal24===false)}
+ settle();eq(u.damage,0);eq(u.buff,b+(n==='Riposte'?2:0));eq(it.canceled,true);eq(r.hand.some(x=>x.id===it.h.id),n==='Abandon');eq(r.trash.some(x=>x.id===it.h.id),n!=='Abandon');eq(g.chain.length,0);
+ if(n==='Lilting Lullaby')eq(r.spellLock23,g.turnNo)
+},!['Hard Bargain','Rebuttal'].includes(n));
+for(let n of ['Rebuttal','Mystic Reversal'])check61(n,'Overnemen en nieuw doel kiezen, eigenaar behoudt kaart',({g,q,r,u,v,duel,play,eq,go,pass,settle})=>{
+ let it=duel(),x=r.units[1];x.buff=9;play(n);pass();if(n==='Rebuttal')go(a=>a.steal24);eq(it.p,0);go(a=>a.newChoices24?.targets?.join()===String(x.id));settle();eq(u.damage,0);eq(x.damage,2);eq(r.trash.some(h=>h.id===it.h.id),true);eq(q.trash.some(h=>h.id===it.h.id),false)
+},false);
+for(let pay of [true,false])check61('Hard Bargain','Repeat op dezelfde spell, tweede betaling '+pay,({g,r,u,duel,play,eq,go,pass,settle})=>{
+ let it=duel();play('Hard Bargain',a=>!!a.repeat23);pass();go(a=>a.pay23===true);go(a=>a.pay23===pay);settle();eq(r.runes.filter(x=>!x.ready).length,pay?4:2);eq(it.canceled,!pay);eq(u.damage,pay?2:0)
+});
+check61('Crumbling Sands','Eerste vijandelijke spell blijft liggen',({r,u,duel,play,eq,settle})=>{
+ let it=duel();r.spellsTurn23=1;play();settle();eq(it.canceled,false);eq(u.damage,2)
+});
+check61('Flurry of Feathers','Vier Birds met Deflect',({g,q,play,eq,settle,birds})=>{
+ play('Flurry of Feathers',a=>a.mode20==='birds');settle();eq(birds(),4);for(let t of q.units.filter(x=>x.token))eq(deflectValue10(g,t),1)
+});
+for(let n of ['Not So Fast','Repulse'])for(let kind of ['unit','ability','gear','repeatGear','multi','enemy','canceled'])check61(n,'Reactiedoelen · '+kind,({g,q,u,v,gear,r,eq,duel,c})=>{
+ let it=duel(),h=handle56(n);q.hand.push(h);let a=it.a;
+ if(kind==='ability'){it.ability=true;it.h=r.units[1]}
+ if(kind==='gear'||kind==='repeatGear'){a.targets=[];let id=gear('Long Sword').id;if(kind==='gear')a.gearTarget18=id;else a.repeat23={gear20:id}}
+ if(kind==='multi')a.targets.push(v.id);if(kind==='enemy')a.targets=[r.units[0].id];if(kind==='canceled')it.canceled=true;
+ eq(legal(g,0).some(t=>t.id===h.id&&t.target===it.id),['unit','ability'].includes(kind)||n==='Not So Fast'&&['multi','gear','repeatGear'].includes(kind))
+});
+for(let pick of ['unit','gear','skip'])check61('Trifarian Captain','Bovenste vier · '+pick,({g,q,u,v,play,eq,go,settle})=>{
+ let top=['Loyal Pup','Concert Poster','Undertitan','Void Rush','Hunting Dog'].map(n=>handle56(n));q.deck.unshift(...top);u.c=v.c;play();settleStep61(g);let opts=legal(g,0);eq(opts.filter(a=>a.k==='pick18').length,2);let h=top[pick==='gear'?1:pick==='unit'?0:5];go(a=>h?a.id===h.id:a.k==='skip18');settle();eq(q.hand.length,h?1:0);if(h)eq(q.hand[0].id,h.id);eq(q.deck[0].id,top[4].id);eq(q.deck.slice(h?-3:-4).map(t=>t.id).join(),top.slice(0,4).filter(t=>t!==h).map(t=>t.id).join());eq(pool16(g,0).energy,0)
+});
+function settleStep61(g){for(let i=0;i<14&&g.phase==='chain';i++)if(!action(g,active(g),{k:'pass'}))throw Error('Geen pass');flush16(g)}
+for(let n of ['Pendulum Blade','Eye of the Herald'])for(let method of ['move','spell','return'])check61(n,'Met equipment · '+method,({g,q,u,v,equip,eq,go,cast,settle})=>{
+ u.loc=method==='return'?0:-1;equip(n,u);let f=method==='return'?-1:0;
+ if(method==='move')go(a=>a.k==='move'&&a.ids.length===1&&a.ids[0]===u.id&&a.dest===f);
+ else{q.runes.forEach(t=>t.d=lookup56('Ride the Wind').d);let h=handle56('Ride the Wind');q.hand.push(h);go(a=>a.id===h.id&&a.dest20===f&&a.targets[0]===u.id)}
+ settle();eq(u.loc,f);eq(u.buff,n==='Pendulum Blade'&&f>=0?2:0);eq(q.units.filter(x=>is51(x,'Recruit')&&x.loc===f).length,n==='Eye of the Herald'?1:0)
+});
+for(let n of ['World Atlas','Cull','Sacred Shears'])for(let attached of [false,true])check61(n,'Effect bij juiste gebeurtenis, attached '+attached,({g,u,v,eq,equip,gold,settle})=>{
+ let h=equip(n,u);if(!attached)detach15(g,h);if(n==='Sacred Shears'){kill(g,u);settle();eq(g.p[0].hand.length,+attached)}else{score(g,0,0,n==='World Atlas');settle();eq(gold(),attached?(n==='World Atlas'?2:1):0)}
+});
+for(let n of ['Annie, Fiery','Void Gate',"Rabadon's Deathcrown",'Lotus Trap','Ki Barrier','Counter Strike','Esteemed Hierophant','Kayn, Unleashed'])for(let on of [false,true])check61(n,'Twee afzonderlijke schadebronnen · actief '+on,({g,q,r,u,v,eq,equip,field,cast,settle,spawn})=>{
+ let x=r.units[1];x.buff=30;let bonus=0,mult=1,stop=0;
+ if(n==='Annie, Fiery'){if(!on)q.units.pop();bonus=+on}
+ if(n==='Void Gate'){field(n,on?1:0);bonus=+on}
+ if(n==="Rabadon's Deathcrown"){let h=equip(n,v);if(!on)detach15(g,h);bonus=on?3:0}
+ if(['Lotus Trap','Ki Barrier','Counter Strike'].includes(n)){cast(n,(on?x:v).id);settle();if(n==='Counter Strike')eq(q.hand.length,1);if(on){if(n==='Lotus Trap')mult=2;else stop=n==='Ki Barrier'?7:3}}
+ if(n==='Esteemed Hierophant'){x.c=u.c;u.c=v.c;r.runeDeck.push(...r.runes.splice(on?7:6).map(t=>t.d));if(on)stop=99}
+ if(n==='Kayn, Unleashed'){x.c=u.c;u.c=v.c;move27(g,x,-1);if(on){move27(g,x,1);stop=99}}
+ if(n==='Kayn, Unleashed'&&!on){eq(x.moveCount28,1);eq(canGank10(g,x),true)}
+ cast('Falling Star',x.id,x.id);settle();eq(x.damage,Math.max(0,2*(3+bonus)*mult-stop))
+});
+for(let n of ['Bomb','Ziggs, Short-Fused'])for(let gate of [false,true])check61(n,'Bomketen met twee Bombs en één op ander veld · Void Gate '+gate,({g,u,v,r,q,eq,settle,field})=>{
+ if(gate)field('Void Gate',1);let x=r.units[1];x.buff=12;
+ bomb24(g,0,1);bomb24(g,0,1);bomb24(g,0,0);gearKill18(g,0,q.gear[0]);settle();eq(q.gear.length,1);eq(q.gear[0].loc,0);eq(x.damage,2*(2+Number(gate)+Number(n!=='Bomb')))
+});
+for(let allow of [false,true])check61('Shakedown','Twee kaarten of schade met Annie en Void Gate · '+allow,({g,q,r,eq,cast,spawn,field,go,pass,settle})=>{
+ let x=r.units[1];x.buff=10;spawn('Annie, Fiery');field('Void Gate',1);cast('Shakedown',x.id);pass();go(a=>a.allowDraw===allow);settle();eq(q.hand.length,allow?2:0);eq(x.damage,allow?0:8)
+});
+for(let via of ['Hand','Void Rush',"Rek'Sai, Void Burrower","Rek'Sai, Swarm Queen"])for(let n of ['Drag Under','Void Drone','Undertitan'])check61(n,via+' · energie en eindzone',({g,q,r,u,v,go,play,pass,eq,settle,c})=>{
+ u.c=v.c;let h=handle56(n),other=handle56('Loyal Pup'),x=r.units[1],target=a=>n==='Drag Under'?a.targets?.includes(x.id):a.loc===-1&&!a.acc;
+ if(via==='Hand')h=play(n,target);
+ else{
+ q.deck.unshift(h,other);
+ if(via==='Void Rush'){q.runes[0].d='Fury';play(via);pass()}
+ else if(via.endsWith('Burrower')){q.legend=lookup56(via).id;q.legend15={...handle56(via),ready:true,owner:0};score(g,0,0,false);flushOffer15(g);go(a=>a.k==='legendYes15');pass()}
+ else{u.c=lookup56(via).id;offer45(g,0,u,'revealYes');flush16(g);go(a=>a.k==='pick18')}
+ go(a=>a.id===h.id&&target(a));
+ }
+ settle();eq(q.runes.filter(x=>x.ready).length,10-(via==='Hand'?c.e:Math.max(via==='Void Rush'?2:0,c.e-2)));
+ if(n==='Drag Under')eq(!!unit(g,x.id),false);else eq(q.units.some(t=>t.c===c.id),true);
+ if(n==='Undertitan'){eq(u.buff,2);eq(v.buff,2)}
+});
+
+const new59=new Set([...checked58].filter(n=>!before61.has(n)));
 const pinned58=new Map(LOCAL11.filter(c=>checked58.has(c.n)).map(c=>[c.id,c.desc]));
 const audited58=c=>pinned58.has(c.id)&&pinned58.get(c.id)===c.desc&&checked58.has(c.n);
 status09=function(c){
@@ -6671,13 +6778,13 @@ status09=function(c){
 };
 const oldCoverage58=coverage09;
 coverage09=function(){
- return oldCoverage58().map(r=>pinned58.has(r.id)&&r.status==='candidate'?{...r,implementation:'V0.60 · Gerichte effecttest beschikbaar',scenario58:true}:r)
+ return oldCoverage58().map(r=>pinned58.has(r.id)&&r.status==='candidate'?{...r,implementation:'V0.61 · Gerichte effecttest beschikbaar',scenario58:true}:r)
 };
 const auditView58=auditHTML32;
 auditHTML32=function(){
  let rows=coverage09(),tested=rows.filter(x=>x.scenario58&&new59.has(x.name)),open=rows.filter(x=>x.status==='partial');
  let group=Object.entries(open.reduce((m,r)=>(m[r.type]=(m[r.type]||0)+1,m),{})).map(([k,n])=>n+' '+k).join(' · ');
- return '<h3>V0.60 · Kaarteffecten</h3><p>'+tested.length+' kaarten uit V0.58 hebben nu een gerichte test en staan als herkend geregistreerd. De tests controleren specifieke spelsituaties.</p><details><summary>'+open.length+' gedeeltelijk ondersteund</summary><p>'+esc(group)+'</p>'+open.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<details><summary>'+esc(r.name)+' · '+esc(r.type)+'</summary><p>'+esc(r.text)+'</p><p>'+esc(r.implementation)+'</p></details>').join('')+'</details>'+auditView58()
+ return '<h3>V0.61 · Kaarteffecten</h3><p>'+tested.length+' kaarten uit V0.60 hebben nu een gerichte test en staan als herkend geregistreerd. De tests controleren specifieke spelsituaties.</p><details><summary>'+open.length+' gedeeltelijk ondersteund</summary><p>'+esc(group)+'</p>'+open.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<details><summary>'+esc(r.name)+' · '+esc(r.type)+'</summary><p>'+esc(r.text)+'</p><p>'+esc(r.implementation)+'</p></details>').join('')+'</details>'+auditView58()
 };
 test58("Kai'Sa, Daughter of the Void",'Vrije Power en Power voor spells apart besteden',({g,q,u,v,eq,go,play,settle})=>{
  u.c=v.c;go(a=>a.k==='resource16');gold19(g,0);q.gear.at(-1).ready=true;go(a=>a.k==='gold19');
@@ -6704,7 +6811,7 @@ realLobby=function(){
  ${opt}<label class="check60"><input type="checkbox" ${consent?'checked':''} onchange="consent=this.checked;document.querySelector('.play60').disabled=!consent||!options().length"><span>Ik begrijp dat sommige kaarteffecten nog niet automatisch werken.</span></label>
  <button class="play60" ${!consent||!options().length?'disabled':''} onclick="start()">${svg13('play')}Speel duel</button>${notice?'<p class="error">'+esc(notice)+'</p>':''}</div>
  <div class="links60">${[['cup','Spelmodi','Campagne '+profile30.campaign+' / '+campaign30().length,"hubTab30='modes';drawHub30()"],['build','Deckbuilder',options().length+' oefendecks',"setPage('builder')"],['check','Effectcontrole','Kaarten testen',"hubTab30='qa';drawHub30()"]].map(([ic,t,d,fn])=>`<button onclick="${esc(fn)}">${svg13(ic)}<span><b>${t}</b><small>${d}</small></span>${svg13('arrow')}</button>`).join('')}</div>
- </div><div class="data60"><details><summary>Kaartgegevens en effectrapporten</summary>${extras}</details><span>Onofficiële simulator · V0.60</span></div>`
+ </div><div class="data60"><details><summary>Kaartgegevens en effectrapporten</summary>${extras}</details><span>Onofficiële simulator · V0.61</span></div>`
 };
 const prev60=render;
 render=function(){
