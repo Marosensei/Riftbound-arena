@@ -501,6 +501,9 @@ body .hero60 h1{display:block;font:600 clamp(45px,5.5vw,79px)/1 Royal,Georgia,se
 .title60 h2{color:#fff3d4;font:600 23px Royal,serif;margin:0}
 .title60 svg,.links60 svg{color:var(--gold)}
 .title60 small{margin-left:auto;text-transform:uppercase;letter-spacing:1.6px;font-size:10px;color:#b7cfdc;font-weight:800}
+.deckTabs60{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:#03101e;border:1px solid #33536b;border-radius:10px}
+.panel60 .deckTabs60 button{min-width:0;min-height:38px;padding:5px 2px;font:600 clamp(12px,3.3vw,15px) system-ui;letter-spacing:0;text-transform:none;color:#b1ccdf;background:transparent;border:1px solid transparent;border-radius:7px;box-shadow:none}
+.panel60 .deckTabs60 button[aria-pressed=true]{background:linear-gradient(#164663,#0c304b);color:#e1faff;border-color:#56c9f1}
 .picks60{position:relative;gap:14px}
 .pick60{position:relative;flex:1;min-width:0;background:linear-gradient(0deg,#061522 0%,#052235aa 60%,#0a3853);border:1px solid #5ec6ed99;border-radius:9px;height:145px;overflow:hidden;color:#94eaff}
 .pick60.cpu{color:#ffb1ad;border-color:#dd838387;background:linear-gradient(#60243a,#201426)}
@@ -1757,7 +1760,11 @@ function parseDeck11(txt,name){let blocks={},k='';for(let line of txt.split(/\r?
 }
 const prepare11=preparePresets;preparePresets=function(){prepare11();let found=[];for(let [name,txt] of Object.entries(DECKS11)){let d=parseDeck11(txt);if(d&&validDeck(d))found.push(d)}presets.unshift(...found);let reks=presets.findIndex(d=>d.name.startsWith("Rek'Sai")&&!d.name.includes('effecttraining')),kai=presets.findIndex(d=>d.name.startsWith("Kai'Sa")&&!d.name.includes('effecttraining'));if(!game){config.you=String(Math.max(0,reks));config.cpu=String(kai>=0?kai:Math.max(0,presets.findIndex(d=>d.name.startsWith("Kai'Sa"))))}};
 const prepareBudgetRumble=preparePresets;
-preparePresets=function(){prepareBudgetRumble();const d=parseDeck11("Legend:\n1 Rumble, Mechanized Menace\nChampion:\n1 Rumble, Hotheaded\nMainDeck:\n2 Rumble, Hotheaded\n3 Rumble, Scrapper\n3 Gem Jammer\n3 Forecaster\n3 Plundering Poro\n3 Bubble Bot\n3 Ferrous Forerunner\n2 Breakneck Mech\n1 Prize of Progress\n3 Production Surge\n2 Wages of Pain\n3 Piercing Light\n2 Danger Zone\n3 Stupefy\n3 Void Seeker\nBattlefields:\n1 Treasure Hoard\n1 Ravenbloom Conservatory\n1 Minefield\nRunes:\n6 Fury Rune\n6 Mind Rune","Rumble – Budget Mech Army");if(d&&validDeck(d))presets.push(d)};
+preparePresets=function(){prepareBudgetRumble();const d=parseDeck11("Legend:\n1 Rumble, Mechanized Menace\nChampion:\n1 Rumble, Hotheaded\nMainDeck:\n2 Rumble, Hotheaded\n3 Rumble, Scrapper\n3 Gem Jammer\n3 Forecaster\n3 Plundering Poro\n3 Bubble Bot\n3 Ferrous Forerunner\n2 Breakneck Mech\n1 Prize of Progress\n3 Production Surge\n2 Wages of Pain\n3 Piercing Light\n2 Danger Zone\n3 Stupefy\n3 Void Seeker\nBattlefields:\n1 Treasure Hoard\n1 Ravenbloom Conservatory\n1 Minefield\nRunes:\n6 Fury Rune\n6 Mind Rune","Rumble – Budget Mech Army");if(d&&validDeck(d)){
+ const i=saved.findIndex(x=>x.name===d.name&&validDeck(x));
+ if(i<0)saved.unshift(d);
+ if(!game)config.you=String(presets.length+(i<0?0:saved.slice(0,i).filter(validDeck).length));
+}};
 const oldImport11=importNames;importNames=function(){if(/^\s*Legend:/i.test(deckImport)){let d=parseDeck11(deckImport,builder.name);if(!d){editorNotice='Een of meer namen ontbreken in de catalogus.';render();return}editDeck(d);editorNotice='Volledige decklijst ingelezen. Controleer de deckregels.';render();return}oldImport11()};
 const oldPanel11=dataPanel;dataPanel=function(){return `<section><h3>Catalogus ingebouwd</h3><p>${LOCAL11.length} echte kaartvermeldingen uit de meegeleverde AlphaRune-catalogus. Kaarttekst, decks en spelregels zijn lokaal beschikbaar; alleen artwork wordt online opgehaald. Snapshot, geen live garantie.</p></section>`+oldPanel11()};
 const oldLobby11=realLobby;realLobby=function(){return oldLobby11().replace('Effectenduels: ondersteunde spells hebben echte targetselectie en counters. Niet ondersteunde uniteffecten, Legends en battlefields blijven uitgeschakeld; complexe spells en gear zijn geblokkeerd. Geen officiële toernooisimulator.','Zelfstandige HTML · geen installatie. Oefenmodus: niet alle abilities worden uitgevoerd. Check de effectcontrole voordat je een deck kiest.');};
@@ -7322,17 +7329,43 @@ icon13.cup='<path d="M6 4h12v5c0 4-2 7-6 7s-6-3-6-7zM6 6H2q0 6 5 6m11-6h4q0 6-5 
 icon13.play='<path d="M3 3l4 1 12 13-2 2L4 7zM15 20l5-5m-2 3 3 3M14 7l3-3 4-1-1 4-4 4M8 13l-3 4 2 2 4-4M4 15l5 5m-3-2-3 3"/>';
 icon13.check='<path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 11l3 3 5-6"/>';
 icon13.arrow='<path d="m9 6 6 6-6 6"/>';
+const lastDeck60={};
+function deckGroups60(){
+ const groups={own:[],generated:[]};
+ options().forEach(([i,name])=>groups[i>=presets.length?'own':'generated'].push([i,name]));
+ groups.generated.sort((a,b)=>a[1].localeCompare(b[1],'nl'));
+ return groups;
+}
+function deckKind60(){return +config.you>=presets.length?'own':'generated'}
+function changeKind60(kind){
+ const rows=deckGroups60()[kind];
+ if(!rows.length||kind===deckKind60())return;
+ lastDeck60[deckKind60()]=config.you;
+ config.you=String((rows.find(([i])=>i===+lastDeck60[kind])||rows[0])[0]);
+ render();
+}
+function deckTabs60(){
+ const groups=deckGroups60();
+ return '<div class="deckTabs60" role="group" aria-label="Jouw deck">'+[['own','Eigen decks'],['generated','Generated decks']].map(([key,title])=>
+ `<button type="button" aria-pressed="${deckKind60()===key}" ${groups[key].length?'':'disabled'} onclick="changeKind60('${key}')">${title}</button>`).join('')+'</div>';
+}
+function deckSelect60(p,label){
+ const groups=deckGroups60();
+ const rows=key=>groups[key].map(([i,n])=>opt(i,n,config[p])).join('');
+ const choices=p==='you'?rows(deckKind60()):'<optgroup label="Eigen decks">'+rows('own')+'</optgroup><optgroup label="Generated decks">'+rows('generated')+'</optgroup>';
+ return `<select id="${p}" aria-label="${label}" onchange="config.${p}=this.value;render()">${choices}</select>`;
+}
 function pick60(p){
  let d=allDecks()[+config[p]],c=pool[d?.legend],name=d?.name||'Kies deck',label=p==='you'?'Jouw deck':'Tegenstander';
- let [main,...sub]=name.split(/, | · /);
- return `<div class="pick60 ${p}"><span class="art60">${crest60}${c?.img?`<img src="${esc(c.img)}" alt="" onerror="this.remove()">`:''}</span><span class="name60"><small>${label}</small><b>${esc(main)}</b><span>${esc(sub[0]||'Deck kiezen')}</span></span>${svg13('arrow')}${select(p,options(),config[p],`config.${p}=this.value;render()`).replace('<select ',`<select aria-label="${label}" `)}</div>`
+ let [main,...sub]=name.split(/, | · | – /);
+ return `<div class="pick60 ${p}"><span class="art60">${crest60}${c?.img?`<img src="${esc(c.img)}" alt="" onerror="this.remove()">`:''}</span><span class="name60"><small>${label}</small><b>${esc(main)}</b><span>${esc(sub[0]||'Deck kiezen')}</span></span>${svg13('arrow')}${deckSelect60(p,label)}</div>`
 }
 const old60=realLobby;
 realLobby=function(){
  let s=old60(),extras=s.slice(s.indexOf('<details>'),s.lastIndexOf('<p class="notice13">')),opt=s.slice(s.indexOf('<div class="duelopts">'),s.indexOf('<label class="consent13">'));
  return `<div class="lobby60"><div class="hero60"><h1>Riftbound</h1><div><i></i>Arena<i></i></div></div>
  <div class="panel60"><div class="title60">${svg13('play')}<h2>Snel duel</h2><small>1 tegen 1 · CPU</small></div>
- <div class="picks60">${pick60('you')}<i>VS</i>${pick60('cpu')}</div>
+ ${deckTabs60()}<div class="picks60">${pick60('you')}<i>VS</i>${pick60('cpu')}</div>
  ${opt}<label class="check60"><input type="checkbox" ${consent?'checked':''} onchange="consent=this.checked;document.querySelector('.play60').disabled=!consent||!options().length"><span>Ik begrijp dat sommige kaarteffecten nog niet automatisch werken.</span></label>
  <button class="play60" ${!consent||!options().length?'disabled':''} onclick="start()">${svg13('play')}Speel duel</button>${notice?'<p class="error">'+esc(notice)+'</p>':''}</div>
  <div class="links60">${[['cup','Spelmodi','Campagne '+profile30.campaign+' / '+campaign30().length,"hubTab30='modes';drawHub30()"],['build','Deckbuilder',options().length+' oefendecks',"setPage('builder')"],['check','Effectcontrole','Kaarten testen',"hubTab30='qa';drawHub30()"]].map(([ic,t,d,fn])=>`<button onclick="${esc(fn)}">${svg13(ic)}<span><b>${t}</b><small>${d}</small></span>${svg13('arrow')}</button>`).join('')}</div>
